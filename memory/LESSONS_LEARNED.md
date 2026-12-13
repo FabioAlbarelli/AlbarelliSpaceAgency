@@ -1,0 +1,6 @@
+# Lições do KSP e kRPC
+
+- 13/12/2026 — A tentativa com current_game_scene gerou AttributeError. Em 0.8.0 use conn.krpc.game_scene. Confirmado space_center e paused=True em consulta real. O stream de pausa retornou True a 5 Hz configurados.
+- O timeout no sandbox também ocorreu com o servidor ativo. Testar em terminal local antes de diagnosticar o mod.
+- A API distingue surface_altitude de bedrock_altitude sobre oceanos. Preservar ambos. Direção e rolagem ficam ambíguas perto da vertical.
+- A validação da fundação ocorreu fora da cena de voo. Não atribuir dados sintéticos à ASA-001.

@@ -1,0 +1,9 @@
+# Memória ASA
+
+Ambiente de referência em 13/12/2026. KSP 1.12.5.3190 com Making History, Breaking Ground, CKAN 1.36.4 e Module Manager 4.3.0. Python 3.13.17, PowerShell 7.7.1 e Git 2.56.1 conforme ambiente informado.
+
+[ASA-000](../missions/ASA-000.md) confirmou o enlace. A v0.1.0 usa uma conexão TCP local kRPC 0.8.0 protocolo 2. Streams com callbacks evitam bloquear o coletor à espera de cada sensor. Uma conexão por sessão libera as assinaturas em conjunto. O recadastro no estágio atualiza a lista de motores e recursos. O custo é uma lacuna a medir na [ASA-001](../missions/ASA-001.md).
+
+Nenhum piloto automático. O kRPC fornece observações nesta etapa. Consulte [lições](LESSONS_LEARNED.md) e [padrões](DEVELOPMENT_STANDARDS.md).
+
+Abertura do projeto em 13/12/2026. O remoto origin aponta para o repositório público AlbarelliSpaceAgency no GitHub. A referência inicial é main com tag anotada v0.1.0 sob licença MIT. A autorização cobre esta publicação. Nenhuma nova missão, sessão, mudança de veículo ou algoritmo.
