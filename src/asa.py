@@ -11,7 +11,13 @@ from uuid import uuid4
 import krpc
 from krpc.error import RemoteError
 
-VERSION = "0.1.0"
+if __package__:
+    from .postflight import events
+else:
+    from postflight import events
+
+VERSION = "0.1.1"
+ATTITUDE = ["pitch", "heading", "roll"]
 ROOT = Path(__file__).resolve().parents[1]
 HZ = 5
 FLIGHT = """mean_altitude surface_altitude bedrock_altitude latitude longitude
@@ -39,12 +45,15 @@ class Sensors:
         self.lock = Lock()
         self.values = {}
         self.streams = []
+        self.inventory = None
 
     def update(self, key, value):
         with self.lock:
             self.values[key] = value
 
     def watch(self, key, func, *args):
+        if key != "ut":
+            self.update(key, None)
         try:
             stream = self.conn.add_stream(func, *args)
             self.streams.append(stream)
@@ -62,7 +71,21 @@ class Sensors:
 
     def snapshot(self):
         with self.lock:
-            return self.values.copy()
+            data = self.values.copy()
+        if self.inventory:
+            data.update(self.inventory.snapshot())
+        return data
+
+    def refresh(self, vessel):
+        if self.inventory:
+            for stream in self.inventory.streams:
+                stream.remove()
+        self.inventory = Sensors(self.conn)
+        resources = vessel.resources
+        for name in sorted(resources.names):
+            self.inventory.watch("resource_" + name, resources.amount, name)
+        for i, engine in enumerate(vessel.parts.engines, 1):
+            self.inventory.watch(f"engine_{i}", getattr, engine, "throttle")
 
 
 def subscribe(conn, vessel, orbit, body):
@@ -70,37 +93,49 @@ def subscribe(conn, vessel, orbit, body):
     frame = body.reference_frame
     sensors.properties(conn.space_center, ["ut"])
     sensors.properties(vessel, VESSEL)
-    sensors.properties(vessel.flight(frame), FLIGHT)
+    sensors.properties(vessel.flight(frame), [k for k in FLIGHT if k not in ATTITUDE])
+    sensors.properties(vessel.flight(vessel.surface_reference_frame), ATTITUDE)
     sensors.properties(orbit, ORBIT)
     sensors.properties(vessel.control, ["current_stage"])
     sensors.watch("angular_velocity", vessel.angular_velocity, frame)
-    resources = vessel.resources
-    for name in sorted(resources.names):
-        sensors.watch("resource_" + name, resources.amount, name)
-    for i, engine in enumerate(vessel.parts.engines, 1):
-        sensors.watch(f"engine_{i}", getattr, engine, "throttle")
+    sensors.refresh(vessel)
     return sensors
 
 
-def record(conn, vessel, mission, directory):
+def display(value):
+    return "N/D" if value is None else f"{value:.2f}"
+
+
+def record(conn, vessel, mission, directory, state=None, revision=""):
+    if state is None:
+        state = {}
     orbit = vessel.orbit
     body = orbit.body
     radius, mu = body.equatorial_radius, body.gravitational_parameter
     sensors = subscribe(conn, vessel, orbit, body)
-    session = uuid4().hex
+    identity = (mission, vessel.name, body.name, revision)
+    if state.get("identity") != identity:
+        state.clear()
+    resume = bool(state)
+    session = state.get("session") or uuid4().hex
     meta = dict(session=session, mission=mission, version=VERSION,
-                vessel=vessel.name, body=body.name)
+                vessel=identity[1], body=identity[2], revision=revision)
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{mission}_{session}.csv"
     print(f"{meta['vessel']} / {meta['body']} — {path}")
-    with path.open("x", encoding="utf-8", newline="") as file:
-        columns = [*meta, "utc", *FIELDS, "twr", "resources", "engine_throttle"]
+    with path.open("a" if resume else "x", encoding="utf-8", newline="") as file:
+        columns = [*meta, "utc", *FIELDS, "twr", "resources", "engine_throttle", "events", "missing"]
         writer = csv.DictWriter(file, columns)
-        writer.writeheader()
+        if not resume:
+            writer.writeheader()
+            state.update(identity=identity, session=session, previous={})
         file.flush()
         deadline = time.monotonic()
         check = deadline
-        last_ut = stage = None
+        previous = state["previous"]
+        last_ut = previous.get("ut")
+        stage = previous.get("current_stage")
+        ready_by = deadline + 1
         while True:
             if time.monotonic() >= check:
                 if (conn.krpc.game_scene.name != "flight"
@@ -113,13 +148,21 @@ def record(conn, vessel, mission, directory):
             ut = data.get("ut")
             if "ut" in data and ut is None:
                 raise RemoteError("Stream de UT encerrado")
+            if (ut is not None and not paused and time.monotonic() < ready_by
+                    and any(data.get(k) is None for k in [*FIELDS, *data])):
+                time.sleep(.02)
+                continue
             if not paused and ut is not None and ut != last_ut:
-                if last_ut is not None and ut < last_ut:
+                if (last_ut is not None and ut < last_ut) or (
+                        data.get("met") is not None and data["met"] < previous.get("met", 0)):
                     return
                 current = data.get("current_stage")
                 if current is not None:
                     if stage is not None and current != stage:
-                        return
+                        sensors.refresh(vessel)
+                        data = {k: v for k, v in data.items()
+                                if not k.startswith(("engine_", "resource_"))}
+                        data.update(sensors.inventory.snapshot())
                     stage = current
                 row = {key: data.get(key) for key in FIELDS}
                 for key in ("angular_velocity", "acceleration"):
@@ -130,11 +173,20 @@ def record(conn, vessel, mission, directory):
                 for key, prefix in (("resources", "resource_"), ("engine_throttle", "engine_")):
                     row[key] = json.dumps({k[len(prefix):]: v for k, v in data.items()
                                            if k.startswith(prefix)})
+                changes = events(previous, row)
+                if resume:
+                    changes.insert(0, "reconexão")
+                    resume = False
+                row["events"] = " | ".join(changes)
+                row["missing"] = "|".join(sorted(k for k in set(FIELDS).union(data)
+                                                  if data.get(k) is None))
+                if changes:
+                    print("\n" + row["events"].replace("→", "->"))
                 writer.writerow(dict(meta, utc=now(), twr=twr(data, radius, mu), **row))
                 file.flush()
                 last_ut = ut
-                print(f"MET {row['met']} s | {row['situation']} | altitude "
-                      f"{row['mean_altitude']} m | velocidade {row['speed']} m/s "
+                print(f"MET {display(row['met'])} s | {row['situation']} | altitude "
+                      f"{display(row['mean_altitude'])} m | velocidade {display(row['speed'])} m/s "
                       f"| estágio {stage}      ", end="\r", flush=True)
             deadline += 1 / HZ
             delay = deadline - time.monotonic()
@@ -144,7 +196,8 @@ def record(conn, vessel, mission, directory):
                 time.sleep(delay)
 
 
-def monitor(mission, probe=False):
+def monitor(mission, probe=False, revision=""):
+    state = {}
     while True:
         try:
             with krpc.connect(name="ASA Flight Control", address="127.0.0.1",
@@ -160,8 +213,10 @@ def monitor(mission, probe=False):
                     if probe:
                         return 0
                     if vessel:
-                        record(conn, vessel, mission, ROOT / "telemetry")
+                        record(conn, vessel, mission, ROOT / "telemetry", state, revision)
+                        state.clear()
                         break  # close releases all streams before rebuilding
+                    state.clear()
                     time.sleep(1)
         except ERRORS as exc:
             print(f"\nFalha kRPC — {exc}")
@@ -176,11 +231,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--mission", default="ASA-001")
     parser.add_argument("--probe", action="store_true", help="consulta única sem CSV")
+    parser.add_argument("--revision", default="")
     args = parser.parse_args()
     if not re.fullmatch(r"ASA-[0-9]{3,}", args.mission):
         parser.error("Use ASA-001 ou outro número de missão com ao menos três dígitos")
     try:
-        raise SystemExit(monitor(args.mission, args.probe))
+        raise SystemExit(monitor(args.mission, args.probe, args.revision))
     except KeyboardInterrupt:
         print("\nMonitor encerrado.")
     except OSError as error:

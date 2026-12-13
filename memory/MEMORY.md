@@ -7,3 +7,5 @@ Ambiente de referência em 13/12/2026. KSP 1.12.5.3190 com Making History, Break
 Nenhum piloto automático. O kRPC fornece observações nesta etapa. Consulte [lições](LESSONS_LEARNED.md) e [padrões](DEVELOPMENT_STANDARDS.md).
 
 Abertura do projeto em 13/12/2026. O remoto origin aponta para o repositório público AlbarelliSpaceAgency no GitHub. A referência inicial é main com tag anotada v0.1.0 sob licença MIT. A autorização cobre esta publicação. Nenhuma nova missão, sessão, mudança de veículo ou algoritmo.
+
+13/12/2026 — [ASA-001](../missions/ASA-001.md), Explorer I Rev. 01 recuperado. Quatro sessões 0.1.0, duas cronologias e ápice de 9.325,83 m ASL. A [0.1.1](../entregas/Codex/telemetry-reliability-v0.1.1.md) mantém streams principais entre estágios e separa atitude local. Integração em voo pendente.

@@ -1,3 +1,3 @@
 # Veículos
 
-Para cada revisão, registrar identificador, nome exato no KSP, configuração, massa inicial, estágios, motores, recursos, missões e UUIDs. Nenhum veículo definido para ASA-001 até o momento.
+- [ASA Explorer I, Rev. 01](ASA-Explorer-I-01.md) — ASA-001.

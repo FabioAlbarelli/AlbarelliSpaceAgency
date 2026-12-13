@@ -1,4 +1,4 @@
-# ASA Flight Control 0.1.0
+# ASA Flight Control 0.1.1
 
 Monitor passivo para Kerbal Space Program 1.12.5.3190 no Windows.
 
@@ -11,8 +11,21 @@ No PowerShell, na raiz do projeto, execute `.\Instalar.bat` para conferir o ambi
 
 Execute `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` para testar sem KSP.
 
-Consulte o [dicionário de dados](docs/telemetria.md), a [memória](memory/MEMORY.md) e o [plano de voo](missions/ASA-001.md).
+Consulte o [dicionário de dados](docs/telemetria.md), a [memória](memory/MEMORY.md) e o [registro de voo](missions/ASA-001.md).
 
 ## Código aberto
 
 A versão inicial corresponde à tag `v0.1.0` na branch `main`. O código do ASA usa a [licença MIT](LICENSE). KSP e kRPC são dependências externas com licenças próprias. Instale o jogo e o mod kRPC 0.8.0 separadamente.
+
+## Confiabilidade e pós-voo
+
+Para identificar uma revisão use `.\Iniciar.bat --mission ASA-002 --revision "Rev. 02"`. Encerre o monitor entre voos distintos. O monitor permanece passivo.
+
+Na raiz, gere gráficos SVG e estatísticas em um HTML local, sem dependências adicionais.
+
+```powershell
+.\.venv\Scripts\python.exe src/postflight.py --flight "Rev. 01" ASA-001*.csv --output telemetry/voo-01.html
+.\.venv\Scripts\python.exe src/postflight.py --flight "Rev. 01" ASA-001_4e*.csv ASA-001_8b*.csv ASA-001_a5*.csv --flight "Rev. 02" ASA-002*.csv --output telemetry/voos.html
+```
+
+O segundo exemplo requer CSVs de outro voo. Cada --flight recebe um rótulo e padrões relativos a telemetry. Escolha um nome de saída novo. Abra o HTML no navegador. As colunas têm escalas próprias. Confira as sessões antes de comparar. Consulte o [relatório 0.1.1](entregas/Codex/telemetry-reliability-v0.1.1.md).

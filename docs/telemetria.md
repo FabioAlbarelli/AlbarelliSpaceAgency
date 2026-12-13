@@ -1,4 +1,4 @@
-# Telemetria 0.1.0
+# Telemetria 0.1.1
 
 CSV UTF-8 com vírgulas, ponto decimal e cabeçalho. Cada linha repete session (UUID), mission, version, vessel (nome inicial), body (astro) e utc (instante de coleta ISO 8601 UTC). Célula vazia indica ausência. Vetores e mapas usam JSON, com null para valores perdidos.
 
@@ -23,4 +23,12 @@ Referencial body.reference_frame centrado no astro e solidário à rotação. X 
 
 Streams e coleta nominal a 5 Hz de relógio real. Cada linha usa os últimos valores recebidos, sem sincronização atômica. UT repetido é descartado. Pausa, cena, veículo e astro são verificados a cada segundo, com possível atraso nessa janela. Aceleração temporal altera o intervalo de UT. O CSV pode ficar apenas com cabeçalho em pausa.
 
-Mudança detectada de estágio, astro, veículo, retorno de UT ou reconexão abre outra sessão. Há lacunas durante o recadastro. Índices de motores podem mudar. Alterações de configuração sem esses eventos exigem reiniciar o monitor para atualizar o inventário. Falha de stream opcional pode deixar campos ausentes até nova sessão.
+Na 0.1.1, somente pitch, heading e roll vêm de vessel.flight(vessel.surface_reference_frame), com eixos para cima, norte e leste. Na 0.1.0 todos usavam body.reference_frame. Não comparar diretamente atitudes das duas versões.
+
+revision é o rótulo opcional da revisão. missing lista chaves ausentes separadas por |, inclusive resource_Nome e engine_N. Na inicialização o monitor espera até 1 s pela primeira atualização completa após cadastrar streams. Depois conserva ausências, inclusive null nos mapas, sem interpolar. Um stream opcional encerrado pode permanecer indisponível. O terminal arredonda grandezas contínuas a duas casas e exibe N/D para ausências. O CSV mantém a precisão recebida.
+
+events registra mudanças de situação e estágio, ignição e corte por passagem de empuxo entre zero e positivo, inversão de velocidade vertical de positiva para não positiva em flying após superar 5 m/s, salto de massa acima de 5% em pre_launch sem empuxo e retomada de conexão. Eventos usam a última leitura válida de cada campo. São instantes de observação, sujeitos a atrasos e lacunas.
+
+A troca de estágio mantém os streams principais e renova motores e recursos. Índices podem mudar. Outras mudanças de inventário exigem reinício. A reconexão no mesmo processo reutiliza o UUID para mesma missão, nome de veículo, revisão e astro sem regressão de UT ou MET. Mudança observada de cena, veículo ou astro, retrocesso temporal ou reinício separam sessões. Veículos homônimos durante uma desconexão podem ser confundidos. Não há recuperação de amostras durante a interrupção.
+
+O pós-voo ordena segmentos pelo UTC inicial, separa regressões de MET, UT não crescente, mudança de identidade e retorno de landed a pre_launch. Informe voos distintos em grupos separados. Cada gráfico usa MET, mínimo, máximo e contagem dos pares válidos, incluindo solo. As curvas são interrompidas em ausências ou intervalos acima de 0,5 s UT. O pós-voo recalcula transições físicas, sem inferir reconexões.

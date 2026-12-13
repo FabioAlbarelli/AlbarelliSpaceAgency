@@ -4,3 +4,5 @@
 - O timeout no sandbox também ocorreu com o servidor ativo. Testar em terminal local antes de diagnosticar o mod.
 - A API distingue surface_altitude de bedrock_altitude sobre oceanos. Preservar ambos. Direção e rolagem ficam ambíguas perto da vertical.
 - A validação da fundação ocorreu fora da cena de voo. Não atribuir dados sintéticos à ASA-001.
+
+- ASA-001 mostrou que estágio não identifica fim de voo. Ordenar por UTC antes de avaliar UT. Uma regressão impede concatenar o pré-lançamento anterior. Massa inicial transitória de 9.000 kg sem consumo não permite inferir massa de projeto. Conferir estabilidade e recursos. Usar referencial local para atitude e do astro para velocidade. Uma oscilação perto do solo produziu um segundo falso ápice. Exigir subida acima de 5 m/s antes de rearmar a detecção.
