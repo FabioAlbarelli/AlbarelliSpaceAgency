@@ -1,15 +1,7 @@
-import os
-from pathlib import Path
-from tempfile import TemporaryDirectory
-from threading import Event
 from types import SimpleNamespace as Obj
 import unittest
-from unittest.mock import patch
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from krpc.ksp import spacecenter as sc
-from PySide6.QtWidgets import QApplication
-from src import mission_control as ui
 from src.analysis import scalar, resources, contracts, diagnose
 
 
@@ -57,74 +49,3 @@ class Readings(unittest.TestCase):
         self.assertIn("1 lacunas", stats)
         self.assertIn("engine_1", lines[1])
         self.assertIn("inválidos speed", lines[1])
-
-
-class Window(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.app = QApplication.instance() or QApplication([])
-
-    def setUp(self):
-        tmp = TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        local = patch.object(ui, "DATA", Path(tmp.name))
-        local.start()
-        self.addCleanup(local.stop)
-        self.w = ui.Control()
-        self.addCleanup(self.w.close)
-        self.w.show()
-        self.app.processEvents()
-
-    def test_replay(self):
-        w = self.w
-        rows = [sample(), sample(ut=1.2, met=.2, speed=0)]
-        w.populate(([(Path("test.csv"), rows, diagnose(rows))], []))
-        w.load()
-        w.toggle()
-        self.assertTrue(w.play.isActive())
-        w.seek.setValue(1)
-        self.assertEqual(w.values["speed"].text(), "0.00")
-        self.assertIn("leitura", w.csv.text())
-        self.assertFalse(w.logo.pixmap().isNull())
-        self.assertFalse(w.grab().isNull())
-
-    def test_live_disconnect(self):
-        w = self.w
-        w.receive(sample())
-        self.assertIn("gravando", w.csv.text())
-        w.receive("Desconectado")
-        self.assertIn("DESATUALIZADO", w.identity.text())
-        w.receive(sample(speed=None))
-        self.assertEqual(w.values["speed"].text(), "N/D")
-        w.last -= 3
-        w.poll()
-        self.assertIn("Sem atualização", w.state.text())
-
-    def test_nonblocking(self):
-        ready = Event()
-
-        def delayed(mission, revision, emit, stop):
-            ready.set()
-            stop.wait(3)
-
-        with patch.object(ui.asa, "monitor", delayed):
-            w = self.w
-            w.mission.setEditText("ASA-010")
-            w.connect_live()
-            self.assertTrue(ready.wait(1))
-            w.tabs.setCurrentIndex(2)
-            self.app.processEvents()
-            self.assertTrue(w.worker.is_alive())
-            w.stop()
-            w.worker.join(1)
-            w.poll()
-            self.assertFalse(w.live)
-
-    def test_local_revision(self):
-        w = self.w
-        w.mission.setEditText("ASA-010")
-        w.name.setText("ASA Teste")
-        w.description.setText("Descrição de teste")
-        w.register()
-        self.assertIn("ASA-010", w.sheet.toPlainText())
-        self.assertTrue((ui.DATA / "veiculo-ASA Teste-01.md").exists())

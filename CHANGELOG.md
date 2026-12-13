@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.2.1 — 13/12/2026
+
+Migração para FastAPI, React e TypeScript. REST, WebSocket, histórico offline, cadastro de missões, fichas Markdown e coleta independente das abas. Inicialização em loopback, trava compartilhada com a CLI e Parar.bat. Interface desktop removida após validação. [Relatório](entregas/Codex/web-mission-control-v0.2.1.md).
+
 ## 0.2.0 — 13/12/2026
 
 Mission Control em PySide6, monitor em segundo plano, histórico, cadastro local, replay, comparação, diagnóstico e contratos por leitura. CLI preservada com --cli. CSV adiciona throttle comandado. ASA-002 encerrada. [Relatório e validação](entregas/Codex/mission-control-v0.2.0.md).

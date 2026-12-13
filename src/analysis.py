@@ -1,4 +1,4 @@
-"""Leituras passivas e diagnóstico independente do Qt."""
+"""Leituras passivas e diagnóstico independente da interface."""
 import json
 import math
 from typing import Protocol
@@ -88,7 +88,7 @@ def diagnose(rows):
             f"   /   {invalid} com erros", lines)
 
 
-def contracts(sc):
+def contract_snapshot(sc):
     def read(obj, field, fallback="N/D"):
         try:
             return getattr(obj, field)
@@ -106,8 +106,8 @@ def contracts(sc):
             yield "    " * depth + f"[{status}] {read(item,'title')}  {read(item,'notes')}"
             yield from objectives(read(item, "children", None), depth+1)
 
-    lines = [f"Fundos  {read(sc,'funds')}     Ciência  {read(sc,'science')}     "
-             f"Reputação  {read(sc,'reputation')}"]
+    balances = [str(read(sc, field)) for field in ("funds", "science", "reputation")]
+    lines = []
     active = read(read(sc, "contract_manager"), "active_contracts", None)
     if active is None:
         lines.append("Contratos indisponíveis nesta cena ou campanha")
@@ -119,10 +119,17 @@ def contracts(sc):
                       f"Conclusão   ·   fundos {read(c,'funds_completion')}   ·   "
                       f"ciência {read(c,'science_completion')}   ·   "
                       f"reputação {read(c,'reputation_completion')}"])
-    return "\n".join(lines)
+    return {"balances": balances, "text": "\n".join(lines).strip()}
+
+
+def contracts(sc):
+    snapshot = contract_snapshot(sc)
+    funds, science, reputation = snapshot["balances"]
+    return (f"Fundos  {funds}     Ciência  {science}     Reputação  {reputation}\n"
+            + snapshot["text"])
 
 
 def query_contracts():
     with asa.krpc.connect(name="ASA Contratos", address="127.0.0.1", port=50000,
                           timeout=3, stall_timeout=8) as conn:
-        return contracts(conn.space_center)
+        return contract_snapshot(conn.space_center)

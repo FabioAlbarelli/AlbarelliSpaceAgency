@@ -11,3 +11,5 @@ Abertura do projeto em 13/12/2026. O remoto origin aponta para o repositório p�
 13/12/2026 — [ASA-001](../missions/ASA-001.md), Explorer I Rev. 01 recuperado. Quatro sessões 0.1.0, duas cronologias e ápice de 9.325,83 m ASL. A [0.1.1](../entregas/Codex/telemetry-reliability-v0.1.1.md) mantém streams principais entre estágios e separa atitude local. Integração em voo pendente.
 
 13/12/2026 — [ASA-002](../missions/ASA-002.md), Explorer II Rev. 01, sessão 77159224981e4c828b523f1107c96e93 da 0.1.1. Recuperação confirmada, nenhum contrato cumprido. [Mission Control 0.2.0](../entregas/Codex/mission-control-v0.2.0.md) usa PySide6, observação passiva e contratos sob demanda. Sem algoritmo de pilotagem.
+
+13/12/2026 — [Web Mission Control 0.2.1](../entregas/Codex/web-mission-control-v0.2.1.md) substitui o desktop preservado pela tag v0.2.0. FastAPI possui o coletor. Histórico das ASA-001 e ASA-002 reutilizado sem novo voo ou algoritmo. Servidor em loopback com alternativa 8001. Parar.bat encerra a instância.

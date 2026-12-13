@@ -31,3 +31,11 @@ venv/
 *.dylib
 *.sfs
 /saves/
+
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+.asa-runtime/
+test-results/
+playwright-report/

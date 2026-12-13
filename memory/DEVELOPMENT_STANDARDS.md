@@ -9,3 +9,7 @@
 - Separar identidade do experimento da conexão e do inventário. Testar reconexão, regressão de relógio e callbacks atrasados. Limitar espera inicial e marcar ausências explicitamente. Arredondar só na apresentação. Testar saída redirecionada no Windows com codificação restrita. Reprocessar dados preservados e conferir hashes após análise.
 
 Separar a janela do trabalho bloqueante por fila e sinal de parada. Notificar gravação após flush. Testar cadastros em raiz temporária, reprodução sem serviços externos, desconexão, ausência, zero, erro e expiração. Na renderização sem janela conferir fontes e conteúdo visual. Medir uso de CPU e memória separadamente do impacto no sistema integrado.
+
+## Migração de interfaces
+
+Avaliar a arquitetura antes de implementar interfaces complexas. Priorizar uma aplicação web local com backend independente quando houver coleta contínua ou vários clientes. Separar interface, processamento e armazenamento. Garantir inicializadores independentes do diretório atual e verificar prontidão antes de abrir o cliente. Testar conflitos de porta, recarga, interrupções e encerramento restrito à instância. Preservar dados e configurações do usuário em atualizações, comparando hashes quando aplicável. Após validar a substituição, remover código obsoleto e dependências exclusivas. Usar histórico Git e tags para preservar versões. Não manter cópias paralelas. Verificar navegador e servidor sob as mesmas condições de rede antes de diagnosticar falhas.

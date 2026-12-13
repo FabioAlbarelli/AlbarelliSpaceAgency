@@ -1,14 +1,36 @@
-# ASA Flight Control 0.2.0 — Mission Control
+# ASA Flight Control 0.2.1 — Web Mission Control
 
-Execute `.\Instalar.bat` e depois `.\Iniciar.bat`. A interface PySide6 inicia offline. Em **Missões**, selecione um CSV local e clique em **Abrir no painel** para reproduzir. Os arquivos brutos não acompanham o repositório.
+Monitor passivo local para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
 
-Para monitorar o jogo, escolha missão e revisão e use **Conectar e gravar**. Acompanhe a tela **Voo**, compare sessões em **Engenharia** e use **Consultar kRPC** em **Contratos** para uma leitura pontual. Consulte o [guia das telas](docs/mission-control.md), a [ASA-002](missions/ASA-002.md) e o [relatório da versão](entregas/Codex/mission-control-v0.2.0.md).
+## Operação
+
+1. Com Python 3.13, Node.js 22.12 ou superior e npm no PATH, execute `.\Instalar.bat`. A instalação requer acesso aos pacotes, reutiliza .venv, instala dependências fixadas, compila e remove os pacotes exclusivos da antiga interface. Reexecute após atualizar o projeto.
+2. Execute `.\Iniciar.bat`. Aguarde o navegador. O endereço inicial é http://127.0.0.1:8000. Se a porta padrão estiver ocupada, a próxima tentativa será 8001. Para escolher outra, use `.\Iniciar.bat --port 8123` ou ASA_PORT. Uma segunda execução abre a instância existente.
+3. Sem KSP ou internet, consulte os voos locais em **Missões**. A prévia inicial mostra o ápice da última série. CSVs e relatórios HTML permanecem locais e não acompanham o repositório.
+4. Para coletar, execute o servidor kRPC 0.8.0 no jogo em 127.0.0.1 porta 50000. Em **Missões**, digite a missão e a revisão e use **Conectar e gravar**. Confira o veículo ativo e a gravação antes da decolagem. Acompanhe **Voo**, compare sessões em **Engenharia** e solicite saldos em **Contratos**.
+5. Use **Encerrar coleta** entre voos e `.\Parar.bat` para fechar o servidor e o coletor deste projeto. Fechar a aba mantém a coleta. Registre os UUIDs na ficha da missão.
+
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-002](missions/ASA-002.md) e o [relatório da versão](entregas/Codex/web-mission-control-v0.2.1.md).
+
+## Desenvolvimento e testes
+
+Na raiz, em um terminal, execute `.\Iniciar.bat --port 8123 --no-browser`. Em outro PowerShell, use os comandos abaixo. O Vite atende apenas 127.0.0.1 na porta 5173 e encaminha API e WebSocket para o backend. Encerre o Vite com Ctrl+C.
+
+```powershell
+$env:ASA_PORT = "8123"
+npm.cmd --prefix frontend run dev
+```
+
+Para testar a versão compilada, mantenha apenas o backend na porta escolhida. A suíte visual usa Microsoft Edge e requer uma instância sem coleta em andamento.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
+npm.cmd --prefix frontend run build
+$env:ASA_URL = "http://127.0.0.1:8123"
+npm.cmd --prefix frontend test
+```
 
 ## Monitor pelo terminal
-
-Monitor passivo para Kerbal Space Program 1.12.5.3190 no Windows.
-
-No PowerShell, na raiz do projeto, execute `.\Instalar.bat` para conferir o ambiente Python 3.13. O instalador reutiliza .venv, cria um ambiente se ausente e usa pip com a versão fixada em requirements.txt.
 
 1. Com o servidor kRPC 0.8.0 ativo em 127.0.0.1 porta 50000, execute `.\Iniciar.bat --probe`. Autorize a conexão no jogo se solicitado. A consulta termina sem gravar.
 2. Execute `.\Iniciar.bat --cli` para ASA-001 ou informe outra missão com `.\Iniciar.bat --cli --mission ASA-002`.

@@ -1,5 +1,4 @@
 """ASA Flight Control • monitor passivo para KSP 1."""
-import argparse
 import csv
 from datetime import datetime, timezone
 import json
@@ -16,7 +15,7 @@ if __package__:
 else:
     from postflight import events
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 ATTITUDE = ["pitch", "heading", "roll"]
 ROOT = Path(__file__).resolve().parents[1]
 HZ = 5
@@ -236,21 +235,3 @@ def monitor(mission, probe=False, revision="", emit=None, stop=None):
                 time.sleep(3)
             else:
                 stop.wait(3)
-
-
-if __name__ == "__main__":
-    import re
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--cli", action="store_true")
-    parser.add_argument("--mission", default="ASA-001")
-    parser.add_argument("--probe", action="store_true", help="consulta única sem CSV")
-    parser.add_argument("--revision", default="")
-    args = parser.parse_args()
-    if not re.fullmatch(r"ASA-[0-9]{3,}", args.mission):
-        parser.error("Use ASA-001 ou outro número de missão com ao menos três dígitos")
-    try:
-        raise SystemExit(monitor(args.mission, args.probe, args.revision))
-    except KeyboardInterrupt:
-        print("\nMonitor encerrado.")
-    except OSError as error:
-        parser.exit(1, f"Erro local — {error}\n")
