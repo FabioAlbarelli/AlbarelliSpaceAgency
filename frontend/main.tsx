@@ -31,6 +31,7 @@ import {
 } from "./model";
 import { FlightBoard, Plot, Events } from "./instruments";
 import "./style.css";
+import { Operations, Notes, csvLabel } from "./operations";
 
 const tabs = ["Voo", "Missões", "Engenharia", "Contratos"];
 const icons = [Rocket, Orbit, ChartSpline, ScrollText];
@@ -57,16 +58,21 @@ function useLink() {
     let done = false,
       ws: WebSocket,
       timeout: number,
-      last = "";
+      last = "",
+      heartbeat = 0;
     function connect() {
+      heartbeat = performance.now();
       ws = new WebSocket("ws://" + location.host + "/api/live");
       ws.onmessage = (e) => {
         const next: Live = JSON.parse(e.data);
+        heartbeat = performance.now();
         link(true);
         set((old) =>
           old.seq === next.seq &&
           old.running === next.running &&
           old.recording === next.recording &&
+          old.phase === next.phase &&
+          Math.floor(old.age ?? -1) === Math.floor(next.age ?? -1) &&
           old.status === next.status
             ? old
             : next,
@@ -89,7 +95,15 @@ function useLink() {
       };
     }
     connect();
+    const watchdog = setInterval(() => {
+      if (heartbeat && performance.now() - heartbeat > 3000) {
+        link(false);
+        ws.close();
+        heartbeat = 0;
+      }
+    }, 500);
     return () => {
+      clearInterval(watchdog);
       done = true;
       clearTimeout(timeout);
       ws.close();
@@ -131,7 +145,11 @@ function App() {
     const data = await api<Catalog>("library");
     list(data);
     if (initial) {
-      const last = data.flights.at(-1);
+      const last =
+        data.flights
+          .slice()
+          .reverse()
+          .find((f) => f.airborne) || data.flights.at(-1);
       open(
         data.docs.find((d) => d.name === "missions/" + last?.mission + ".md")
           ?.id ||
@@ -258,6 +276,8 @@ function App() {
     api("start", { mission, revision })
       .then(() => go(0))
       .catch(fail);
+  const selected =
+    mission || String(row.mission || live.selection?.mission || "");
   const mode = active
     ? stale
       ? "Desatualizado"
@@ -268,7 +288,7 @@ function App() {
       ? "Histórico"
       : "Sem voo";
   const status = !online ? "Reconectando ao servidor" : live.status;
-  const trouble = !online || /Falha|Desconectado/.test(status);
+  const trouble = !online;
   return (
     <>
       <header>
@@ -297,7 +317,7 @@ function App() {
           <span className={trouble ? "red" : online ? "green" : "warn"}>
             <Radio /> {online ? "Servidor local" : "Sem conexão"}
           </span>
-          <small>kRPC · {status}</small>
+          <small>{online ? "WebSocket conectado" : status}</small>
         </div>
       </header>
       <main>
@@ -309,7 +329,7 @@ function App() {
         <div className="heading">
           <div>
             <div className="eyebrow">
-              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.2.1
+              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.2.2
             </div>
             <h1>
               {
@@ -325,13 +345,7 @@ function App() {
           <div className="actions">
             <span className={online && live.recording ? "green" : "muted"}>
               <Database /> CSV ·{" "}
-              {!online
-                ? "Estado desconhecido"
-                : live.recording
-                  ? "Gravando"
-                  : active
-                    ? "Aguardando"
-                    : "Inativo"}
+              {!online ? "Estado desconhecido" : csvLabel(live)}
             </span>
             {active ? (
               <button
@@ -353,9 +367,12 @@ function App() {
         </div>
         {tab === 0 && (
           <>
+            <Operations live={live} online={online} />
             <section className="strip">
               <div
-                className={"badge " + (stale ? "warn" : active ? "green" : "")}
+                className={
+                  "badge " + (stale ? "warn" : live.recording ? "green" : "")
+                }
               >
                 <CircleDot />
                 {mode}
@@ -403,6 +420,11 @@ function App() {
               )}
             </section>
             <div className={stale ? "stale" : ""}>
+              {stale && (
+                <div className="frozen">
+                  Última leitura congelada · valores sem atualização
+                </div>
+              )}
               <FlightBoard
                 row={row}
                 history={
@@ -411,10 +433,17 @@ function App() {
                     : replay.rows.slice(Math.max(0, index - 299), index + 1)
                 }
                 events={
-                  active ? live.events : replay.messages.slice(0, index + 1)
+                  active || !current
+                    ? live.events
+                    : replay.messages.slice(0, index + 1)
                 }
               />
             </div>
+            <Notes
+              key={String(row.mission || selected)}
+              mission={String(row.mission || selected)}
+              row={row}
+            />
           </>
         )}
         {tab === 1 && (
@@ -487,6 +516,7 @@ function App() {
                   </div>
                 </details>
               </section>
+              <Notes key={selected} mission={selected} row={row} />
               <section>
                 <h3>
                   <Database />
@@ -607,12 +637,15 @@ function App() {
           <section className="contracts">
             <h3>
               <Satellite />
-              Economia e objetivos
+              Economia e objetivos · kRPC
             </h3>
             <p>
-              Consulta pontual da campanha local. Altitude e velocidade aparecem
-              quando informadas no texto dos objetivos. A API não fornece
-              limites universais ou percentual de conclusão.
+              Fonte · API kRPC, consulta pontual de contratos ativos e saldos.
+              N/D significa indisponível. O estado de um objetivo não confirma o
+              cumprimento do contrato. Nenhum resultado é inferido da telemetria
+              ou das observações manuais. Altitude e velocidade aparecem quando
+              informadas no texto dos objetivos. A API não fornece limites
+              universais ou percentual de conclusão.
             </p>
             <button className="primary" disabled={loading} onClick={query}>
               <RefreshCw />

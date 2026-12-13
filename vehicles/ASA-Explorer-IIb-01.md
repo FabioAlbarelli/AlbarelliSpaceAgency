@@ -1,0 +1,12 @@
+# ASA Explorer IIb — Rev. 01
+
+Nome no KSP
+
+    ASA Explorer IIb
+
+Descrição de referência para o registro
+
+    Albarelli Space Agency | ASA Explorer IIb | Rev. 01 | ASA-003
+    Veículo experimental em Kerbin. Objetivo documentado: acompanhar o desempenho da telemetria em voo. Controle de voo não documentado, ASA somente em leitura. Veículo e tripulação recuperados.
+
+A descrição acima foi preparada para o histórico. O texto original do editor não foi confirmado. [Missão e três sessões](../missions/ASA-003.md). Na primeira leitura da sessão principal foram observados 4.317,50 kg, 135 LiquidFuel, 165 Oxidizer, 50 ElectricCharge e 10 MonoPropellant. O modelo do motor e o custo de montagem não foram confirmados.

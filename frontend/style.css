@@ -637,3 +637,153 @@ pre {
 .balances strong {
   color: var(--cyan);
 }
+.ops {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.4fr 1.3fr 2.5fr;
+  margin-bottom: 12px;
+  align-items: center;
+  background: #0b1929;
+}
+.ops > div {
+  padding: 9px 16px;
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+}
+.ops small {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.ops .reason {
+  overflow-wrap: anywhere;
+}
+.notes {
+  margin-top: 14px;
+  padding: 16px;
+}
+.stack .notes {
+  margin-top: 0;
+}
+.notes h3 {
+  padding: 0 0 10px;
+}
+.notes label,
+.notes small {
+  margin-top: 10px;
+}
+.notes p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #cfdded;
+}
+.value em {
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  font-style: normal;
+}
+.value.suspect em,
+.value.suspect strong {
+  color: #ffbf60;
+}
+.value.estimated em {
+  color: #b197ff;
+}
+.value.invalid strong,
+.values .value.invalid strong {
+  color: #ff8c91;
+}
+.value.missing strong,
+.values .value.missing strong {
+  color: #879cb1;
+}
+.stale .value:not(.invalid):not(.missing) strong {
+  color: #ffc45c;
+}
+.stale .attitude > svg {
+  filter: grayscale(0.9);
+  opacity: 0.68;
+}
+.frozen {
+  color: #ffc45c;
+  padding: 6px 0 14px;
+}
+.events p {
+  font-size: 13px;
+  padding: 9px 13px;
+}
+.events time {
+  font:
+    12px Consolas,
+    monospace;
+  display: inline-block;
+  color: #93abc6;
+  margin-right: 8px;
+}
+.events b {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  color: #62dded;
+  background: #16364b;
+  margin-right: 9px;
+}
+.events
+  b:is([data-event="Atenção"], [data-event="Corte"], [data-event="Pausa"]) {
+  color: #ffd286;
+  background: #4a331e;
+}
+.events
+  b:is(
+    [data-event="Pouso"],
+    [data-event="Decolagem"],
+    [data-event="Reconexão"],
+    [data-event="Paraquedas"]
+  ) {
+  color: #76edbf;
+  background: #0d413b;
+}
+@media (min-width: 1301px) {
+  main {
+    padding-top: 15px;
+  }
+  .heading {
+    margin-bottom: 13px;
+  }
+  .strip {
+    min-height: 55px;
+    padding: 7px 15px;
+    margin-bottom: 12px;
+  }
+  .value {
+    padding: 11px 16px;
+  }
+  .attitude > svg {
+    max-height: 286px;
+  }
+  .plot > svg {
+    max-height: 215px;
+  }
+  .events > div {
+    max-height: 214px;
+  }
+}
+@media (max-width: 1000px) {
+  .ops {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ops .reason {
+    grid-column: span 2;
+  }
+  .ops > div {
+    padding: 8px;
+  }
+}
+.value.delayed em,
+.value.delayed strong,
+.values .value.delayed strong {
+  color: #ffbf60;
+}
+.value.delayed {
+  box-shadow: inset 3px 0 #ffbf60;
+}

@@ -4,11 +4,14 @@ export type Entry = { id: string; name: string };
 export type Catalog = {
   missions: string[];
   docs: Entry[];
-  flights: (Entry & { count: number; mission: string })[];
+  flights: (Entry & { count: number; mission: string; airborne: boolean })[];
   errors: string[];
 };
 export type Live = {
   seq: number;
+  phase?: string;
+  age?: number | null;
+  selection?: { mission: string; revision: string };
   row: Row | null;
   status: string;
   running: boolean;

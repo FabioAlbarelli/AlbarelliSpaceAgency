@@ -1,4 +1,4 @@
-# ASA Flight Control 0.2.1 — Web Mission Control
+# ASA Flight Control 0.2.2 — Web Mission Control
 
 Monitor passivo local para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
 
@@ -6,11 +6,17 @@ Monitor passivo local para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI
 
 1. Com Python 3.13, Node.js 22.12 ou superior e npm no PATH, execute `.\Instalar.bat`. A instalação requer acesso aos pacotes, reutiliza .venv, instala dependências fixadas, compila e remove os pacotes exclusivos da antiga interface. Reexecute após atualizar o projeto.
 2. Execute `.\Iniciar.bat`. Aguarde o navegador. O endereço inicial é http://127.0.0.1:8000. Se a porta padrão estiver ocupada, a próxima tentativa será 8001. Para escolher outra, use `.\Iniciar.bat --port 8123` ou ASA_PORT. Uma segunda execução abre a instância existente.
-3. Sem KSP ou internet, consulte os voos locais em **Missões**. A prévia inicial mostra o ápice da última série. CSVs e relatórios HTML permanecem locais e não acompanham o repositório.
+3. Sem KSP ou internet, consulte os voos locais em **Missões**. A prévia inicial mostra a maior altitude da sessão mais recente com amostras em voo, ou da última série disponível. CSVs e relatórios HTML permanecem locais e não acompanham o repositório.
 4. Para coletar, execute o servidor kRPC 0.8.0 no jogo em 127.0.0.1 porta 50000. Em **Missões**, digite a missão e a revisão e use **Conectar e gravar**. Confira o veículo ativo e a gravação antes da decolagem. Acompanhe **Voo**, compare sessões em **Engenharia** e solicite saldos em **Contratos**.
 5. Use **Encerrar coleta** entre voos e `.\Parar.bat` para fechar o servidor e o coletor deste projeto. Fechar a aba mantém a coleta. Registre os UUIDs na ficha da missão.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-002](missions/ASA-002.md) e o [relatório da versão](entregas/Codex/web-mission-control-v0.2.1.md).
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-003](missions/ASA-003.md) e o [relatório da versão](entregas/Codex/flight-display-refinement-v0.2.2.md).
+
+## Instrumentos e registro
+
+A faixa de diagnóstico separa servidor, kRPC, fluxo e gravação. Confira a idade da amostra antes de interpretar valores. O navball usa eixos locais da nave quando disponíveis. A indicação **Euler · estimado** identifica uma reconstrução. Perto da vertical, confira o aviso de rumo e roll.
+
+Em **Voo** ou **Missões**, use **Observações manuais** para salvar notas locais no histórico da missão. A consulta em **Contratos** só mostra o retorno da API. Uma recompensa prevista ou o estado de um objetivo isolado não confirma o contrato.
 
 ## Desenvolvimento e testes
 

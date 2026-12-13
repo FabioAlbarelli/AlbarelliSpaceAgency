@@ -10,3 +10,5 @@
 ASA-002 confirmou continuidade em 3 → 2 → 1 → 0. Três linhas com inventário parcial na renovação. O transitório de 11.000 kg ocorreu após uma primeira massa plausível. Não descartar apenas a primeira linha. Massa caiu antes do estágio e houve dois períodos de empuxo. Ajuste do motor não garante empuxo. Quatro degraus de ElectricCharge em landed requerem contexto do jogo. Não converter alertas em causas.
 
 0.2.1 — Conexão do navegador e enlace kRPC são estados distintos. Recarregar a aba não deve recadastrar streams ou gerar outro UUID. Dashboard histórico não comprova funcionamento do jogo. Validar custos em FPS, atitude, contratos e continuidade real em outra sessão manual.
+
+ASA-003 — 1.088 amostras da sessão principal perto da vertical. Heading e roll perdem estabilidade. Preferir eixos locais e rotular reconstrução por Euler. UT avançou 0,70 s durante 15,833 s UTC, sem prova de pausa. O máximo ASL precedeu o evento de ápice em 0,40 s. Não unir automaticamente as sessões do veículo e do personagem. O estágio não confirma abertura de paraquedas. O estado de um objetivo não comprova o resultado contratual.

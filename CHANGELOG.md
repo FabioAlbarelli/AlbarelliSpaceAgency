@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.2.2 — 13/12/2026
+
+[ASA-003](missions/ASA-003.md) documentada. Navball por eixos locais e reconstrução esférica para arquivos anteriores. Estado de gravação, idade, qualidade por sensor, categorias de evento, notas por missão e origem dos dados de contratos. [Entrega](entregas/Codex/flight-display-refinement-v0.2.2.md).
+
 ## 0.2.1 — 13/12/2026
 
 Migração para FastAPI, React e TypeScript. REST, WebSocket, histórico offline, cadastro de missões, fichas Markdown e coleta independente das abas. Inicialização em loopback, trava compartilhada com a CLI e Parar.bat. Interface desktop removida após validação. [Relatório](entregas/Codex/web-mission-control-v0.2.1.md).

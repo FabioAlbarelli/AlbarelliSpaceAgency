@@ -32,33 +32,56 @@ class Collector:
         self.lock = Lock()
         self.stop = Event()
         self.running = False
-        self.status = "Em espera"
+        self.phase = "idle"
+        self.status = "Sem coleta configurada"
+        self.since = time.monotonic()
+        self.selection = {}
         self.latest = None
-        self.timestamp = 0
+        self.timestamp = None
         self.sequence = 0
         self.events = deque(maxlen=100)
         self.worker = None
 
+    def transition(self, phase, detail):
+        if self.phase != phase or self.status != detail:
+            self.since = time.monotonic()
+            self.events.append(f"{asa.now()[11:19]} UTC · {detail}")
+        self.phase, self.status = phase, detail
+
+    def check_delay(self, now):
+        origin = self.timestamp if self.phase == "recording" else self.since
+        if self.phase in ("recording", "waiting") and now-origin > 2:
+            self.transition("stale", "Sem atualização · UT sem avanço ou fluxo interrompido")
+
     def publish(self, msg):
         with self.lock:
             self.sequence += 1
+            if isinstance(msg, asa.Signal):
+                self.transition(*msg)
+                return
             if isinstance(msg, str):
-                self.status = msg
-                self.timestamp = 0
+                self.phase, self.status = "disconnected", msg
                 self.events.append(msg)
                 return
-            self.status = "Conectado"
+            now = time.monotonic()
+            self.check_delay(now)
+            self.transition("recording", "Gravação ativa")
             self.latest = {k: "NaN" if isinstance(v, float) and not math.isfinite(v) else v
                            for k, v in msg.items()}
-            self.timestamp = time.monotonic()
+            self.timestamp = now
             if msg.get("events") or msg.get("missing"):
-                self.events.append(f"UT {msg['ut']:.2f} · {msg['events']} {msg['missing']}")
+                missing = " | ausentes " + msg["missing"] if msg.get("missing") else ""
+                self.events.append(f"UT {msg['ut']:.2f} · {msg.get('events','')}{missing}")
 
     def snapshot(self):
         with self.lock:
-            fresh = bool(self.timestamp and time.monotonic()-self.timestamp <= 2)
+            now = time.monotonic()
+            self.check_delay(now)
+            age = None if self.timestamp is None else round(now-self.timestamp, 1)
             return dict(seq=self.sequence, running=self.running, status=self.status,
-                        row=self.latest, events=list(self.events), recording=fresh and self.running)
+                        phase=self.phase, age=age, selection=self.selection,
+                        row=self.latest, events=list(self.events),
+                        recording=self.running and self.phase == "recording")
 
     def start(self, mission, revision):
         with self.lock:
@@ -69,17 +92,18 @@ class Collector:
             self.running = True
             self.latest = None
             self.events.clear()
-            self.timestamp = 0
-            self.status = f"Conectando · {mission} · {revision}"
+            self.timestamp = None
+            self.selection = dict(mission=mission, revision=revision)
+            self.transition("connecting", f"Conectando · {mission} · {revision}")
             self.sequence += 1
             self.stop.clear()
 
             def run():
-                status = "Coleta encerrada"
+                status = asa.Signal("idle", "Coleta encerrada")
                 try:
                     asa.monitor(mission, revision=revision, stop=self.stop, emit=self.publish)
                 except Exception as exc:
-                    status = "Falha na coleta · " + type(exc).__name__
+                    status = asa.Signal("error", "Erro de atualização · " + type(exc).__name__)
                 finally:
                     self.publish(status)
                     with self.lock:

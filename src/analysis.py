@@ -1,4 +1,5 @@
 """Leituras passivas e diagnóstico independente da interface."""
+from datetime import datetime
 import json
 import math
 from typing import Protocol
@@ -49,11 +50,18 @@ def resources(row):
 def diagnose(rows):
     previous, lines = {}, []
     gaps = incomplete = invalid = 0
-    last = charge = None
+    last = charge = utc = None
     for row in rows:
         messages = events(previous, row)
         if row.get("events"):
             messages = [row["events"]]
+        try:
+            current_utc = datetime.fromisoformat(row["utc"]).timestamp()
+        except (ValueError, KeyError, TypeError, OSError):
+            current_utc = None
+        if utc is not None and current_utc is not None and current_utc-utc > 2:
+            messages.append(f"sem atualização por {current_utc-utc:.3f} s UTC · causa desconhecida")
+        utc = current_utc
         ut = number(row, "ut")
         if last is not None and ut - last > .5:
             gaps += 1
@@ -91,7 +99,8 @@ def diagnose(rows):
 def contract_snapshot(sc):
     def read(obj, field, fallback="N/D"):
         try:
-            return getattr(obj, field)
+            value = getattr(obj, field)
+            return fallback if value is None or value == "" else value
         except (AttributeError, asa.RemoteError):
             return fallback
 
@@ -101,7 +110,7 @@ def contract_snapshot(sc):
             return
         for item in items:
             done, failed = read(item, "completed"), read(item, "failed")
-            status = ("concluído" if done is True else "falhou" if failed is True else
+            status = ("objetivo concluído" if done is True else "falhou" if failed is True else
                       "pendente" if done is False and failed is False else "N/D")
             yield "    " * depth + f"[{status}] {read(item,'title')}  {read(item,'notes')}"
             yield from objectives(read(item, "children", None), depth+1)
@@ -116,7 +125,7 @@ def contract_snapshot(sc):
     for c in active or []:
         lines.extend(["", str(read(c, "title")), str(read(c, "synopsis")), str(read(c, "notes")),
                       *objectives(read(c, "parameters", None)),
-                      f"Conclusão   ·   fundos {read(c,'funds_completion')}   ·   "
+                      f"Recompensa prevista em caso de conclusão   ·   fundos {read(c,'funds_completion')}   ·   "
                       f"ciência {read(c,'science_completion')}   ·   "
                       f"reputação {read(c,'reputation_completion')}"])
     return {"balances": balances, "text": "\n".join(lines).strip()}

@@ -1,8 +1,12 @@
 """ASA loopback API and compiled UI."""
 import asyncio
+import json
+from uuid import uuid4
 from base64 import b64decode
 from contextlib import asynccontextmanager
 import re
+import os
+import subprocess
 import secrets
 
 from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
@@ -15,6 +19,21 @@ from .analysis import query_contracts, diagnose
 from .collector import Collector
 
 
+def game_present():
+    """Windows process hint only. Never inspect campaign or open game handles."""
+    if os.name != "nt":
+        return None
+    try:
+        command = os.path.join(os.environ["SystemRoot"], "System32", "tasklist.exe")
+        result = subprocess.run([command, "/FI", "IMAGENAME eq KSP_x64.exe", "/FO", "CSV", "/NH"],
+                                capture_output=True, timeout=3, creationflags=subprocess.CREATE_NO_WINDOW)
+        if result.returncode == 0 and result.stdout.strip():
+            return b'"ksp_x64.exe"' in result.stdout.lower()
+    except (KeyError, OSError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
 class Selection(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     mission: str = Field(pattern=r"^ASA-[0-9]{3,12}$")
@@ -24,6 +43,14 @@ class Selection(BaseModel):
 class Registration(Selection):
     vehicle: str = Field(default="", pattern=r"^[\w -]{0,70}$")
     description: str = Field(min_length=1, max_length=8000)
+
+
+class Observation(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    mission: str = Field(pattern=r"^ASA-[0-9]{3,12}$")
+    session: str = Field(default="", pattern=r"^([a-f0-9]{32})?$")
+    met: float | None = Field(default=None, allow_inf_nan=False)
+    text: str = Field(min_length=1, max_length=4000)
 
 
 def create_app(root=asa.ROOT, token=None, shutdown=None):
@@ -52,6 +79,10 @@ def create_app(root=asa.ROOT, token=None, shutdown=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
+    @app.get("/api/game")
+    def game():
+        return {"present": game_present()}
+
     @app.get("/api/health")
     def health():
         return {"service": "ASA", "version": asa.VERSION}
@@ -79,7 +110,8 @@ def create_app(root=asa.ROOT, token=None, shutdown=None):
             row = rows[0]
             label = f"{row['mission']} · {row['vessel']} {row.get('revision','')}"
             label += " · agrupado" if "-grupo-" in path.name else " · "+row["session"][:8]
-            series.append(dict(id=uid, name=label, count=len(rows), mission=row["mission"]))
+            series.append(dict(id=uid, name=label, count=len(rows), mission=row["mission"],
+                               airborne=any(r.get("situation") == "flying" for r in rows)))
         return dict(flights=series, docs=docs, missions=missions, errors=errors)
 
     @app.get("/api/flights/{uid}")
@@ -120,6 +152,37 @@ def create_app(root=asa.ROOT, token=None, shutdown=None):
     def stop():
         recorder.finish()
         return recorder.snapshot()
+
+    notes = data/"observations"
+
+    @app.post("/api/notes", status_code=201)
+    def add_note(note: Observation):
+        item = dict(**note.model_dump(), utc=asa.now())
+        try:
+            notes.mkdir(parents=True, exist_ok=True)
+            with (notes/f"{note.mission}_{uuid4().hex}.json").open("x", encoding="utf8") as file:
+                json.dump(item, file, ensure_ascii=False)
+        except OSError:
+            raise HTTPException(500, "Falha ao salvar observação")
+        return item
+
+    @app.get("/api/notes/{mission}")
+    def history(mission: str):
+        if not re.fullmatch("ASA-[0-9]{3,12}", mission):
+            raise HTTPException(422)
+        items = []
+        for path in notes.glob(mission+"_*.json"):
+            if path.is_symlink():
+                continue
+            try:
+                item = json.loads(path.read_text(encoding="utf8"))
+                utc = item.pop("utc")
+                entry = Observation.model_validate(item)
+                if entry.mission == mission and isinstance(utc, str):
+                    items.append(dict(**entry.model_dump(), utc=utc))
+            except (KeyError, TypeError, ValueError, AttributeError, OSError):
+                continue
+        return sorted(items, key=lambda item: item["utc"], reverse=True)
 
     @app.get("/api/contracts")
     def contracts():

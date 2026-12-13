@@ -8,108 +8,204 @@ import {
 } from "lucide-react";
 import { Row, numeric, reading, fmt, resources, metrics } from "./model";
 
+import { attitude, gridPath, horizonPath } from "./attitude";
+
 export function Value({ row, k }: { row: Row; k: string }) {
   const [label, unit] = metrics[k] || [k, ""];
   const value = reading(row, k);
+  const polar =
+    ["heading", "roll"].includes(k) && Math.abs(Number(row.pitch)) > 85;
+  const suspect =
+    polar ||
+    (k === "mass" &&
+      (/verificar massa/.test(String(row.events)) || Number(row.mass) === 0));
+  const delayed = String(row.stale || "")
+    .split("|")
+    .some((key) => key === k || key === "resource_" + k);
+  const state =
+    value === "N/D"
+      ? "missing"
+      : value === "Inválido"
+        ? "invalid"
+        : delayed
+          ? "delayed"
+          : suspect
+            ? "suspect"
+            : k === "twr"
+              ? "estimated"
+              : "valid";
   return (
-    <div className="value">
-      <span>{label}</span>
-      <strong
-        className={
-          value === "Inválido" ? "red" : value === "N/D" ? "muted" : ""
-        }
-      >
-        {value} <small>{unit}</small>
+    <div className={"value " + state} data-quality={state}>
+      <span>
+        {label} {state === "delayed" && <em>Antigo</em>}
+        {state === "suspect" && <em>Verificar</em>}
+        {state === "estimated" && <em>Estimado</em>}
+      </span>
+      <strong>
+        {value}{" "}
+        {state !== "missing" && state !== "invalid" && <small>{unit}</small>}
       </strong>
     </div>
   );
 }
 
+const headings = Array.from({ length: 12 }, (_, i) => i * 30);
+const labels = [
+  "N",
+  "030",
+  "060",
+  "L",
+  "120",
+  "150",
+  "S",
+  "210",
+  "240",
+  "O",
+  "300",
+  "330",
+];
 export function Horizon({ row }: { row: Row }) {
-  const pitch = numeric(row, "pitch"),
-    roll = numeric(row, "roll");
+  const basis = attitude(row);
   const old = row.version === "0.1.0";
-  const ok = !old && Number.isFinite(pitch) && Number.isFinite(roll);
+  const polar = basis && Math.abs(basis.pitch) > 85;
+  const horizon = horizonPath(basis?.pitch || 0);
   return (
     <section className="attitude">
       <h3>
         <Compass />
-        Atitude local
+        Atitude local <small>{old ? "Astro" : "Superfície"}</small>
       </h3>
-      <svg viewBox="-144 -138 288 276" aria-label="Horizonte artificial">
+      <svg
+        viewBox="-136 -136 272 272"
+        aria-label="Horizonte artificial"
+        data-basis={!basis ? "none" : basis.estimated ? "euler" : "axes"}
+      >
         <defs>
-          <clipPath id="dial">
+          <clipPath id="ball">
             <circle r="108" />
           </clipPath>
-          <linearGradient id="sky" x2="0" y2="1">
-            <stop stopColor="#103e79" />
-            <stop offset="1" stopColor="#409bea" />
-          </linearGradient>
-          <linearGradient id="earth" x2="0" y2="1">
-            <stop stopColor="#ac6940" />
-            <stop offset="1" stopColor="#482c28" />
-          </linearGradient>
+          <radialGradient id="shade" cx="45%" cy="40%" r="64%">
+            <stop stopColor="#dcefff" stopOpacity=".1" />
+            <stop offset=".7" stopColor="#061731" stopOpacity=".08" />
+            <stop offset="1" stopColor="#010e21" stopOpacity=".72" />
+          </radialGradient>
         </defs>
-        <circle r="126" fill="#071321" stroke="#344b64" />
+        <circle r="129" fill="#071321" stroke="#344b64" />
         {Array.from({ length: 72 }, (_, i) => (
           <path
             key={i}
             transform={"rotate(" + i * 5 + ")"}
-            d={"M0 -122v" + (i % 6 === 0 ? 11 : 5)}
+            d={"M0 -125v" + (i % 6 === 0 ? 12 : 5)}
             stroke={i % 6 ? "#587590" : "white"}
             strokeWidth={i % 6 ? 1 : 2}
           />
         ))}
-        {ok ? (
-          <g clipPath="url(#dial)">
-            <g transform={`rotate(${-roll!}) translate(0 ${pitch! * 2.1})`}>
-              <rect
-                x="-120"
-                y="-320"
-                width="240"
-                height="320"
-                fill="url(#sky)"
-              />
-              <rect x="-120" width="240" height="320" fill="url(#earth)" />
-              <path d="M-120 0H120" stroke="white" strokeWidth="2" />
-              {Array.from({ length: 37 }, (_, i) => i - 18).map(
-                (i) =>
-                  i !== 0 && (
-                    <g key={i} transform={"translate(0 " + -10.5 * i + ")"}>
-                      <path
-                        d={i % 2 ? "M-12 0H12" : "M-26 0H26"}
-                        stroke="white"
-                      />
-                      {i % 2 === 0 && (
-                        <text x="30" y="3" fill="white" fontSize="9">
-                          {i * 5}
-                        </text>
-                      )}
-                    </g>
-                  ),
-              )}
+        {basis ? (
+          <g clipPath="url(#ball)">
+            <circle r="108" fill="#a55a32" />
+            <g transform={"rotate(" + basis.tilt + ")"} data-testid="horizon">
+              <path d={horizon + "A108 108 0 0 0 -108 0Z"} fill="#246bac" />
+              <path d={horizon} fill="none" stroke="white" strokeWidth="2.3" />
             </g>
+            {headings.map((h, i) => (
+              <path
+                key={h}
+                d={gridPath(basis, h, true)}
+                fill="none"
+                stroke={i ? "#eaf7ff" : "#ff6a75"}
+                strokeOpacity={i ? 0.45 : 1}
+                strokeWidth={i ? 0.65 : 2.6}
+              />
+            ))}
+            {[-75, -60, -45, -30, -15, 15, 30, 45, 60, 75].map((p) => (
+              <path
+                key={p}
+                d={gridPath(basis, p, false)}
+                fill="none"
+                stroke="#eaf7ff"
+                strokeWidth={p % 30 ? 0.6 : 1.25}
+                strokeOpacity=".82"
+                strokeDasharray={p < 0 ? "4 2" : undefined}
+              />
+            ))}
+            <circle r="108" fill="url(#shade)" />
+            {headings.map((h, i) => {
+              const { x, y, z } = basis.project(0, h);
+              return (
+                z > 0.29 && (
+                  <g key={h} transform={`translate(${x},${y})`}>
+                    <rect
+                      x="-11"
+                      y="-7"
+                      width="22"
+                      height="14"
+                      rx="3"
+                      fill={i ? "#102338" : "#bc3044"}
+                    />
+                    <text
+                      textAnchor="middle"
+                      y="3.5"
+                      fontSize="10"
+                      fill="white"
+                    >
+                      {labels[i]}
+                    </text>
+                  </g>
+                )
+              );
+            })}
+            {[-90, -60, -30, 30, 60, 90].flatMap((p) =>
+              (Math.abs(p) === 90 ? [0] : [0, 90, 180, 270]).map((h) => {
+                const { x, y, z } = basis.project(p, h);
+                return (
+                  z > 0.42 && (
+                    <text
+                      key={p + "-" + h}
+                      x={x}
+                      y={y + 3}
+                      fontSize="10"
+                      textAnchor="middle"
+                      fill="#fff"
+                      stroke="#092039"
+                      strokeWidth="2.2"
+                      paintOrder="stroke"
+                    >
+                      {p > 0 ? "+" : ""}
+                      {p}
+                    </text>
+                  )
+                );
+              }),
+            )}
+            <path
+              d="M-61 0H-23l7 9 M61 0H23l-7 9 M-5 0h10"
+              stroke="#201807"
+              strokeWidth="6"
+              fill="none"
+            />
+            <path
+              d="M-61 0H-23l7 9 M61 0H23l-7 9 M-5 0h10"
+              stroke="#ffd15b"
+              strokeWidth="3.5"
+              fill="none"
+            />
           </g>
         ) : (
           <text textAnchor="middle" fill="#f7bf5b" fontSize="12">
             {old ? "Referencial legado" : "Sem atitude válida"}
           </text>
         )}
-        {ok && (
-          <path
-            d="M-67 0H-23l7 9 M67 0H23l-7 9 M-5 0h10 M0 -108l-5 10h10Z"
-            stroke="#ffd15b"
-            strokeWidth="4"
-            fill="none"
-          />
-        )}
+        <path d="M0 -110l-6 -11h12Z" fill="#ffd15b" />
       </svg>
       <div className="caption">
         {old
-          ? "Atitude relativa ao astro"
-          : Math.abs(pitch || 0) > 85
-            ? "Próximo da vertical · roll incerto"
-            : "Referência de superfície"}
+          ? "Atitude do astro"
+          : basis
+            ? basis.estimated
+              ? "Euler · estimado"
+              : "Eixos locais · kRPC"
+            : "N/D"}
+        {polar && <span className="warn"> · rumo e roll incertos</span>}
       </div>
       <div className="angles">
         {["pitch", "heading", "roll"].map((k) => (
@@ -130,7 +226,14 @@ export const Plot = memo(function Plot({
   cursor?: number;
 }) {
   const lines = groups.map((rows) =>
-    rows.map((r) => [numeric(r, "met"), numeric(r, k), numeric(r, "ut")]),
+    rows.map((r) => {
+      const delayed = String(r.stale || "").split("|");
+      return [
+        numeric(r, "met"),
+        delayed.includes(k) || delayed.includes("met") ? null : numeric(r, k),
+        numeric(r, "ut"),
+      ];
+    }),
   );
   const valid = lines
     .flat()
@@ -217,6 +320,35 @@ export const Plot = memo(function Plot({
   );
 });
 
+function eventTag(text: string) {
+  if (/paraquedas/i.test(text)) return "Paraquedas";
+  if (/pre_launch → flying/.test(text)) return "Decolagem";
+  if (/→ landed|→ splashed/.test(text)) return "Pouso";
+  if (/fim de empuxo/.test(text)) return "Corte";
+  if (/ignição/.test(text)) return "Ignição";
+  if (/estágio/.test(text)) return "Estágio";
+  if (/reconexão/i.test(text)) return "Reconexão";
+  if (/pausa/i.test(text)) return "Pausa";
+  if (
+    /sem atualização|ausentes|verificar|lacuna|erro|falha|sem conexão/i.test(
+      text,
+    )
+  )
+    return "Atenção";
+  if (/ápice/.test(text)) return "Ápice";
+  return "Sistema";
+}
+
+function eventLines(line: string) {
+  const parts = line.match(
+    /^((?:UT [\d.]+(?:\s*·\s*MET [\d.,]+)?|[\d:]+ UTC)\s*·?\s*)(.*)$/,
+  );
+  return (parts?.[2] || line)
+    .split(" | ")
+    .filter(Boolean)
+    .map((text) => ({ time: parts?.[1], text, tag: eventTag(text) }));
+}
+
 export function Events({ messages }: { messages: string[] }) {
   return (
     <section className="events">
@@ -230,7 +362,14 @@ export function Events({ messages }: { messages: string[] }) {
             .filter(Boolean)
             .slice()
             .reverse()
-            .map((s, i) => <p key={i}>{s}</p>)
+            .flatMap(eventLines)
+            .map(({ time, text, tag }, i) => (
+              <p key={i}>
+                <b data-event={tag}>{tag}</b>
+                <time>{time}</time>
+                {text}
+              </p>
+            ))
         ) : (
           <p>Aguardando eventos</p>
         )}
@@ -271,7 +410,9 @@ export function FlightBoard({
           Recursos
         </h3>
         {Object.keys(fuel).length
-          ? Object.keys(fuel).map((k) => <Value key={k} row={fuel} k={k} />)
+          ? Object.keys(fuel).map((k) => (
+              <Value key={k} row={{ ...fuel, stale: row.stale }} k={k} />
+            ))
           : "N/D"}
         <Value row={row} k="ut" />
       </section>

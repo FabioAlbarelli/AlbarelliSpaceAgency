@@ -77,11 +77,9 @@ test("reconexão do navegador e qualidade dos sinais", async ({ page }) => {
   });
   await page.goto("/");
   await expect.poll(() => connections).toBeGreaterThanOrEqual(2);
-  await expect(page.getByText("Ao vivo")).toBeVisible();
-  await expect(
-    page.getByText("Inválido").first(),
-  ).toBeVisible();
-  await expect(page.getByText("ASA-999")).toBeVisible();
+  await expect(page.getByText("Ao vivo", { exact: true })).toBeVisible();
+  await expect(page.getByText("Inválido").first()).toBeVisible();
+  await expect(page.getByText("ASA-999", { exact: true })).toBeVisible();
   await expect(
     page.locator(".value").filter({ hasText: "Potência comandada" }),
   ).toContainText("50,00");
