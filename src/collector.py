@@ -2,11 +2,13 @@
 from collections import deque
 from contextlib import contextmanager
 import math
+import json
 import os
 from threading import Event, Lock, Thread
 import time
 
 from . import asa
+from .actuation import KspActuator, inventory
 
 
 @contextmanager
@@ -28,7 +30,9 @@ def exclusive(name):
 
 
 class Collector:
-    def __init__(self):
+    def __init__(self, pilot=None):
+        self.pilot = pilot
+        self.parts = None
         self.lock = Lock()
         self.stop = Event()
         self.running = False
@@ -54,6 +58,24 @@ class Collector:
             self.transition("stale", "Sem atualização · UT sem avanço ou fluxo interrompido")
 
     def publish(self, msg):
+        if isinstance(msg, asa.Link):
+            if self.pilot:
+                self.pilot.disconnect("Atualizando vínculo e inventário")
+                info = inventory(msg.vessel)
+                self.parts = info["parts"]
+                self.pilot.bind(KspActuator(msg.conn, msg.vessel), msg.session, info)
+            return
+        if self.pilot:
+            if isinstance(msg, asa.Signal):
+                if msg.phase in ("paused", "waiting"):
+                    self.pilot.suspend(msg.detail)
+                else:
+                    self.pilot.disconnect(msg.detail)
+                    self.parts = None
+            elif isinstance(msg, dict):
+                self.pilot.sample(msg, json.loads(msg.get("control_inputs", "{}")))
+            else:
+                self.pilot.disconnect(str(msg))
         with self.lock:
             self.sequence += 1
             if isinstance(msg, asa.Signal):
@@ -114,6 +136,8 @@ class Collector:
             self.worker.start()
 
     def finish(self):
+        if self.pilot:
+            self.pilot.disconnect("Coleta interrompida")
         with self.lock:
             self.stop.set()
             worker = self.worker

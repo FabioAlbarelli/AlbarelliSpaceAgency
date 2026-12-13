@@ -1,4 +1,6 @@
-# Web Mission Control 0.2.2
+# Web Mission Control 0.3.0
+
+A aba [Pilotagem](pilotagem.md) compartilha o coletor e o instrumento de atitude. O canal de atuação exige autorização independente.
 
 ## Fluxo local
 
@@ -30,17 +32,22 @@ O inicializador serve apenas 127.0.0.1, confere a porta e aguarda GET /api/healt
 | GET /api/game | presença do processo KSP x64, ou desconhecida |
 | POST /api/notes | nova observação local com missão, texto e sessão/MET opcionais |
 | GET /api/notes/{mission} | histórico manual da missão, mais recente primeiro |
+| GET e POST /api/conditions | consultar e substituir até 100 critérios locais |
+| GET /api/parts | inventário da sessão atual com dados recentes |
+| WS /api/pilot | estado, caixa-preta e comandos locais autorizados |
 | WS /api/live | última amostra, estado de gravação e eventos |
 
 POST exige o cabeçalho X-ASA com valor 1. O servidor verifica host e origem de navegador. Clientes locais confiáveis compartilham o estado, inclusive a ação de encerrar coleta. A aplicação não fornece contas ou acesso remoto.
 
 ## Contratos
 
+O painel manual permite adicionar, editar e remover condições. Salve o conjunto para persistir localmente. A última gravação substitui a anterior. Em coleta ao vivo, compare situação, astro, altitude ASL e velocidade de superfície com as faixas inclusivas. Solo inclui pre_launch e landed. Para a peça, todos os termos normalizados precisam aparecer no nome interno e título concatenados. Traduções e nomes semelhantes podem produzir erros. As estimativas não confirmam execução pela sequência de estágios nem conclusão.
+
 Consulta independente, datada e somente por solicitação. Verificação local em krpc.ksp.spacecenter 0.8.0 e KRPC.SpaceCenter.xml instalado. SpaceCenter expõe funds, science, reputation e contract_manager.active_contracts. Cada contrato fornece title, synopsis, notes, parameters e recompensas funds_completion, science_completion e reputation_completion. ContractParameter expõe title, notes, children, completed e failed. O painel percorre os filhos. Não há campos universais de intervalo de altitude, velocidade ou percentual. Os critérios aparecem quando escritos nos títulos ou notas. Sem inferência por telemetria. Dados podem faltar por cena, modo ou servidor. A consulta não recupera retrospectivamente os contratos da ASA-002.
 
 ## Atitude na 0.2.2
 
-O referencial de superfície da nave (vessel.surface_reference_frame) tem eixos X para o zênite, Y para o norte e Z para o leste. O referencial do veículo (vessel.reference_frame) tem X à direita, Y à frente e Z para baixo. O coletor lê as direções frente F e direita R transformadas para o referencial local com SpaceCenter.transform_direction. Não há comando de orientação. O modo local mostra atitude, sem marcadores orbitais, velocidade relativa ou alvo do navball do jogo.
+O referencial de superfície da nave (vessel.surface_reference_frame) tem eixos X para o zênite, Y para o norte e Z para o leste. O referencial do veículo (vessel.reference_frame) tem X à direita, Y à frente e Z para baixo. O coletor lê as direções frente F e direita R transformadas para o referencial local com SpaceCenter.transform_direction. O instrumento não envia comandos. O modo local mostra atitude, sem marcadores orbitais, velocidade relativa ou alvo do navball do jogo.
 
 O instrumento normaliza os vetores, aceita erro de norma inferior a 0,05 e produto escalar absoluto até 0,08. Calcula o topo U pela normalização de F × R e reconstitui R por U × F. Uma direção D é projetada ortograficamente em (D·R, −D·U) no disco quando D·F ≥ 0. A mira permanece fixa. A linha do horizonte segue a projeção do grande círculo de altitude zero. O céu é azul, o solo marrom, o norte vermelho e os paralelos negativos tracejados. A inclinação do horizonte usa atan2(Rx, Ux) e a altura angular usa asin(Fx).
 

@@ -1,4 +1,4 @@
-"""ASA Flight Control • monitor passivo para KSP 1."""
+"""ASA Flight Control • telemetria para KSP 1."""
 import csv
 from datetime import datetime, timezone
 import json
@@ -16,7 +16,12 @@ if __package__:
 else:
     from postflight import events
 
-VERSION = "0.2.2"
+if __package__:
+    from .actuation import AXES, SWITCHES
+else:
+    from actuation import AXES, SWITCHES
+
+VERSION = "0.3.0"
 ATTITUDE = ["pitch", "heading", "roll"]
 ROOT = Path(__file__).resolve().parents[1]
 HZ = 5
@@ -27,6 +32,12 @@ VESSEL = "met mass thrust available_thrust situation".split()
 ORBIT = "apoapsis_altitude periapsis_altitude".split()
 FIELDS = ["ut", *VESSEL, *FLIGHT, "angular_velocity", "current_stage", "throttle", *ORBIT]
 ERRORS = (RemoteError, TimeoutError, ConnectionError)
+
+
+class Link(NamedTuple):
+    conn: object
+    vessel: object
+    session: str
 
 
 class Signal(NamedTuple):
@@ -130,7 +141,10 @@ def subscribe(conn, vessel, orbit, body):
     for key, axis in (("forward_local", (0., 1., 0.)), ("right_local", (1., 0., 0.))):
         sensors.watch(key, conn.space_center.transform_direction, axis, vessel.reference_frame, local)
     sensors.properties(orbit, ORBIT)
-    sensors.properties(vessel.control, ["current_stage", "throttle"])
+    control = vessel.control
+    sensors.properties(control, ["current_stage", "throttle"])
+    for key in (*AXES, *SWITCHES):
+        sensors.watch("input_"+key, getattr, control, key)
     sensors.watch("angular_velocity", vessel.angular_velocity, frame)
     sensors.refresh(vessel)
     return sensors
@@ -159,7 +173,7 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
     if not emit:
         print(f"{meta['vessel']} / {meta['body']} — {path}")
     with path.open("a" if resume else "x", encoding="utf-8", newline="") as file:
-        columns = [*meta, "utc", *FIELDS, "twr", "resources", "engine_throttle", "forward_local", "right_local", "parachutes", "events", "missing", "stale"]
+        columns = [*meta, "utc", *FIELDS, "twr", "resources", "engine_throttle", "forward_local", "right_local", "parachutes", "events", "missing", "stale", "control_inputs"]
         writer = csv.DictWriter(file, columns)
         if not resume:
             writer.writeheader()
@@ -175,6 +189,7 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
         chutes = {}
         if emit:
             emit(Signal("waiting", f"{identity[1]} · primeira amostra"))
+            emit(Link(conn, vessel, session))
         while stop is None or not stop.is_set():
             if time.monotonic() >= check:
                 if (conn.krpc.game_scene.name != "flight"
@@ -205,6 +220,8 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
                 if current is not None:
                     if stage is not None and current != stage:
                         sensors.refresh(vessel)
+                        if emit:
+                            emit(Link(conn, vessel, session))
                         if "_delayed" in data:
                             data["_delayed"] = {k for k in data["_delayed"]
                                                 if not k.startswith(("engine_", "resource_", "chute_"))}
@@ -216,6 +233,7 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
                 if delayed.intersection(("thrust", "mass", "mean_altitude")):
                     delayed.add("twr")
                 row = {key: data.get(key) for key in FIELDS}
+                row["control_inputs"] = json.dumps({k: data.get("input_"+k) for k in (*AXES, *SWITCHES)})
                 row["stale"] = "|".join(sorted(delayed))
                 for key in ("angular_velocity", "acceleration"):
                     if row[key] is not None:
@@ -281,7 +299,11 @@ def monitor(mission, probe=False, revision="", emit=None, stop=None):
                     if probe:
                         return 0
                     if vessel:
-                        record(conn, vessel, mission, ROOT / "telemetry", state, revision, emit, stop)
+                        try:
+                            record(conn, vessel, mission, ROOT / "telemetry", state, revision, emit, stop)
+                        finally:
+                            if emit:
+                                emit(Signal("detached", "Fim do vínculo de voo"))
                         state.clear()
                         break  # close releases all streams before rebuilding
                     state.clear()

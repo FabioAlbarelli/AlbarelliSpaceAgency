@@ -1,6 +1,6 @@
-# ASA Flight Control 0.2.2 — Web Mission Control
+# ASA Flight Control 0.3.0 — Flight Controller
 
-Monitor passivo local para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
+Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
 
 ## Operação
 
@@ -10,13 +10,15 @@ Monitor passivo local para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI
 4. Para coletar, execute o servidor kRPC 0.8.0 no jogo em 127.0.0.1 porta 50000. Em **Missões**, digite a missão e a revisão e use **Conectar e gravar**. Confira o veículo ativo e a gravação antes da decolagem. Acompanhe **Voo**, compare sessões em **Engenharia** e solicite saldos em **Contratos**.
 5. Use **Encerrar coleta** entre voos e `.\Parar.bat` para fechar o servidor e o coletor deste projeto. Fechar a aba mantém a coleta. Registre os UUIDs na ficha da missão.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-003](missions/ASA-003.md) e o [relatório da versão](entregas/Codex/flight-display-refinement-v0.2.2.md).
+**Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. Atuação validada somente em simulação.
+
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-004](missions/ASA-004.md) e o [relatório da versão](entregas/Codex/flight-controller-v0.3.0.md).
 
 ## Instrumentos e registro
 
 A faixa de diagnóstico separa servidor, kRPC, fluxo e gravação. Confira a idade da amostra antes de interpretar valores. O navball usa eixos locais da nave quando disponíveis. A indicação **Euler · estimado** identifica uma reconstrução. Perto da vertical, confira o aviso de rumo e roll.
 
-Em **Voo** ou **Missões**, use **Observações manuais** para salvar notas locais no histórico da missão. A consulta em **Contratos** só mostra o retorno da API. Uma recompensa prevista ou o estado de um objetivo isolado não confirma o contrato.
+Em **Voo** ou **Missões**, use **Observações manuais** para salvar notas locais no histórico da missão. **Contratos** separa a consulta à API das condições cadastradas e estimativas locais. Uma recompensa prevista ou o estado de um objetivo isolado não confirma o contrato.
 
 ## Desenvolvimento e testes
 

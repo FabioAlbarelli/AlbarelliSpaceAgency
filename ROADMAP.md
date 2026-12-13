@@ -7,5 +7,8 @@
 - [x] Web Mission Control 0.2.1, execução local com um servidor e coleta independente das abas.
 - [x] ASA-003 com enlace ao vivo, identificação, CSV e eventos observados na 0.2.1.
 - [x] Revisão de atitude, estados, qualidade e notas manuais 0.2.2, validada com histórico e simulação.
-- [ ] Conferir lado a lado os eixos locais na vertical e em rolagem, pausa, reconexão, potência, paraquedas, contratos, FPS e duração em voo real da 0.2.2. Investigar transientes de massa e carga.
+- [x] Navball 0.2.2 aprovado visualmente pela coordenação em voo. ASA-004 documentada.
+- [x] 0.3.0 com autoridade manual, caixa-preta, condições locais e testes de atuação simulados.
+- [ ] [Primeiro ensaio autorizado em solo](docs/pilotagem.md). Medir latência, confirmar sinais, desarme, inventário e leitura efetiva. Validar potência, estágio e voo separadamente.
+- [ ] Investigar transientes de massa, carga, FPS, pausas, paraquedas e condições contratuais no KSP.
 - [ ] Comparar revisões distintas do mesmo veículo quando disponíveis. Estudos de PID permanecem futuros.

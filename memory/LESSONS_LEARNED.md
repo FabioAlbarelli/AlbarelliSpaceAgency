@@ -12,3 +12,7 @@ ASA-002 confirmou continuidade em 3 → 2 → 1 → 0. Três linhas com inventá
 0.2.1 — Conexão do navegador e enlace kRPC são estados distintos. Recarregar a aba não deve recadastrar streams ou gerar outro UUID. Dashboard histórico não comprova funcionamento do jogo. Validar custos em FPS, atitude, contratos e continuidade real em outra sessão manual.
 
 ASA-003 — 1.088 amostras da sessão principal perto da vertical. Heading e roll perdem estabilidade. Preferir eixos locais e rotular reconstrução por Euler. UT avançou 0,70 s durante 15,833 s UTC, sem prova de pausa. O máximo ASL precedeu o evento de ápice em 0,40 s. Não unir automaticamente as sessões do veículo e do personagem. O estágio não confirma abertura de paraquedas. O estado de um objetivo não comprova o resultado contratual.
+
+- 13/12/2026 — Na ASA-004 houve 1.086 linhas com stale e intervalo máximo UTC de 235 ms. Campos constantes podem ficar sem callback. Avaliar avanço da sessão e leitura de cada comando separadamente.
+- kRPC 0.8.0 mantém throttle após desconexão. A entrada lida pode incluir teclado, SAS e trim e atrasar um passo de física. Ao liberar mantenha a potência e avise o jogador. Releia após avanço do jogo.
+- O nome throttle_locked é ambíguo frente à documentação instalada. Priorizar SolidFuel e conferir motores no jogo. Revalidar o veículo após estágio.

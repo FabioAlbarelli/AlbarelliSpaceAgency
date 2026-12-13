@@ -10,3 +10,5 @@ Descrição de referência para o registro
     Veículo experimental em Kerbin. Objetivo documentado: acompanhar o desempenho da telemetria em voo. Controle de voo não documentado, ASA somente em leitura. Veículo e tripulação recuperados.
 
 A descrição acima foi preparada para o histórico. O texto original do editor não foi confirmado. [Missão e três sessões](../missions/ASA-003.md). Na primeira leitura da sessão principal foram observados 4.317,50 kg, 135 LiquidFuel, 165 Oxidizer, 50 ElectricCharge e 10 MonoPropellant. O modelo do motor e o custo de montagem não foram confirmados.
+
+A [ASA-004](../missions/ASA-004.md) reutilizou esta revisão segundo a sessão e94eeec5c68041c68ddd50a8f655162a da 0.2.2. Altitude máxima registrada de 8.228,24 m e término em água. Recuperação sem confirmação.

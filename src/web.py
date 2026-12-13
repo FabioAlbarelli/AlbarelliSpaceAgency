@@ -17,6 +17,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import asa, library
 from .analysis import query_contracts, diagnose
 from .collector import Collector
+from .authority import Authority
+from .pilot_socket import serve_pilot, watchdog
+from . import conditions
 
 
 def game_present():
@@ -54,13 +57,19 @@ class Observation(BaseModel):
 
 
 def create_app(root=asa.ROOT, token=None, shutdown=None):
-    recorder = Collector()
     data = root/"telemetry"
+    pilot = Authority(data)
+    recorder = Collector(pilot)
 
     @asynccontextmanager
     async def lifespan(app):
-        yield
-        await asyncio.to_thread(recorder.finish)
+        task = asyncio.create_task(watchdog(pilot))
+        try:
+            yield
+        finally:
+            await asyncio.to_thread(recorder.finish)
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.collector = recorder
@@ -183,6 +192,25 @@ def create_app(root=asa.ROOT, token=None, shutdown=None):
             except (KeyError, TypeError, ValueError, AttributeError, OSError):
                 continue
         return sorted(items, key=lambda item: item["utc"], reverse=True)
+
+    @app.get("/api/conditions")
+    def read_conditions():
+        return conditions.load(data)
+
+    @app.post("/api/conditions")
+    def write_conditions(items: list[conditions.Condition]):
+        if len(items)>100:
+            raise HTTPException(422)
+        conditions.save(data, items)
+        return items
+
+    @app.get("/api/parts")
+    def parts():
+        return {"session": pilot.session, "parts": recorder.parts if pilot.fresh() else None}
+
+    @app.websocket("/api/pilot")
+    async def pilot_ws(ws: WebSocket):
+        await serve_pilot(ws, pilot)
 
     @app.get("/api/contracts")
     def contracts():

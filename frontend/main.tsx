@@ -16,6 +16,7 @@ import {
   CircleDot,
   ChevronRight,
   Satellite,
+  Joystick,
   Database,
 } from "lucide-react";
 import {
@@ -31,10 +32,12 @@ import {
 } from "./model";
 import { FlightBoard, Plot, Events } from "./instruments";
 import "./style.css";
+import { Pilot } from "./pilot";
+import { Conditions } from "./conditions";
 import { Operations, Notes, csvLabel } from "./operations";
 
-const tabs = ["Voo", "Missões", "Engenharia", "Contratos"];
-const icons = [Rocket, Orbit, ChartSpline, ScrollText];
+const tabs = ["Voo", "Missões", "Engenharia", "Contratos", "Pilotagem"];
+const icons = [Rocket, Orbit, ChartSpline, ScrollText, Joystick];
 const blank: Catalog = { flights: [], docs: [], missions: [], errors: [] };
 function Options({ items }: { items: Entry[] }) {
   return items.map((item) => (
@@ -329,7 +332,7 @@ function App() {
         <div className="heading">
           <div>
             <div className="eyebrow">
-              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.2.2
+              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.0
             </div>
             <h1>
               {
@@ -338,6 +341,7 @@ function App() {
                   "Missões e veículos",
                   "Engenharia de voo",
                   "Contratos ativos",
+                  "Pilotagem manual",
                 ][tab]
               }
             </h1>
@@ -634,37 +638,41 @@ function App() {
           </>
         )}
         {tab === 3 && (
-          <section className="contracts">
-            <h3>
-              <Satellite />
-              Economia e objetivos · kRPC
-            </h3>
-            <p>
-              Fonte · API kRPC, consulta pontual de contratos ativos e saldos.
-              N/D significa indisponível. O estado de um objetivo não confirma o
-              cumprimento do contrato. Nenhum resultado é inferido da telemetria
-              ou das observações manuais. Altitude e velocidade aparecem quando
-              informadas no texto dos objetivos. A API não fornece limites
-              universais ou percentual de conclusão.
-            </p>
-            <button className="primary" disabled={loading} onClick={query}>
-              <RefreshCw />
-              {loading ? "Consultando…" : "Consultar kRPC"}
-            </button>
-            <div className="balances">
-              {["Fundos", "Ciência", "Reputação"].map((label, i) => (
-                <div className="value" key={label}>
-                  <span>{label}</span>
-                  <strong>{balances[i] ?? "N/D"}</strong>
-                </div>
-              ))}
-            </div>
-            <pre>
-              {contracts ||
-                "Conecte o servidor kRPC no jogo para consultar os contratos ativos."}
-            </pre>
-          </section>
+          <>
+            <section className="contracts">
+              <h3>
+                <Satellite />
+                Economia e objetivos · kRPC
+              </h3>
+              <p>
+                Fonte · API kRPC, consulta pontual de contratos ativos e saldos.
+                N/D significa indisponível. O estado de um objetivo não confirma
+                o cumprimento do contrato. Nenhum resultado é inferido da
+                telemetria ou das observações manuais. Altitude e velocidade
+                aparecem quando informadas no texto dos objetivos. A API não
+                fornece limites universais ou percentual de conclusão.
+              </p>
+              <button className="primary" disabled={loading} onClick={query}>
+                <RefreshCw />
+                {loading ? "Consultando…" : "Consultar kRPC"}
+              </button>
+              <div className="balances">
+                {["Fundos", "Ciência", "Reputação"].map((label, i) => (
+                  <div className="value" key={label}>
+                    <span>{label}</span>
+                    <strong>{balances[i] ?? "N/D"}</strong>
+                  </div>
+                ))}
+              </div>
+              <pre>
+                {contracts ||
+                  "Conecte o servidor kRPC no jogo para consultar os contratos ativos."}
+              </pre>
+            </section>
+            <Conditions live={live} online={online} />
+          </>
         )}
+        {tab === 4 && <Pilot live={live} online={online} />}
       </main>
     </>
   );

@@ -15,3 +15,9 @@ Abertura do projeto em 13/12/2026. O remoto origin aponta para o repositório p�
 13/12/2026 — [Web Mission Control 0.2.1](../entregas/Codex/web-mission-control-v0.2.1.md) substitui o desktop preservado pela tag v0.2.0. FastAPI possui o coletor. Histórico das ASA-001 e ASA-002 reutilizado sem novo voo ou algoritmo. Servidor em loopback com alternativa 8001. Parar.bat encerra a instância.
 
 13/12/2026 — [ASA-003 e UUIDs](../missions/ASA-003.md), Explorer IIb Rev. 01 recuperado. Três sessões da 0.2.1. Máximo ASL de 37.803,02 m. Contratos sem confirmação. [0.2.2](../entregas/Codex/flight-display-refinement-v0.2.2.md) usa frente e direita no referencial local, sinais de coleta e registro manual. Sem piloto automático.
+
+13/12/2026 — Coordenação aprovou visualmente o navball 0.2.2 em voo. Última sessão identificada e94eeec5c68041c68ddd50a8f655162a da [ASA-004](../missions/ASA-004.md), Explorer IIb Rev. 01. Contato com a água confirmado. Recuperação e resultados não determinados.
+
+Posição informada pela coordenação no jogo em 13/12/2026, independente dos ganhos da missão. 169.624 fundos, ciência 48,4 e dois contratos ativos pendentes. LV-T45 Swivel em voo sobre Kerbin entre 57.000 e 63.000 m e 210 a 400 m/s. TD-12 Decoupler pela sequência de estágios em solo em Kerbin.
+
+[0.3.0](../entregas/Codex/flight-controller-v0.3.0.md) inicia pilotagem manual opcional. Simulador de testes apenas. Nenhum ensaio de atuação no jogo autorizado ou realizado nesta entrega. Sem PID.

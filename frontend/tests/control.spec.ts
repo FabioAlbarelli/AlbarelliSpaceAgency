@@ -29,8 +29,15 @@ test("painéis Full HD, histórico e troca de abas", async ({
     "Missões",
     "Engenharia",
     "Contratos",
+    "Pilotagem",
   ].entries()) {
     await page.getByRole("navigation").getByText(name, { exact: true }).click();
+    if (i === 4) {
+      await expect(
+        page.getByText("MONITORAMENTO", { exact: true }),
+      ).toBeVisible();
+      await expect(page.getByText("Armar controle")).toBeDisabled();
+    }
     if (i === 1) await expect(page.locator("article h1").first()).toBeVisible();
     if (i === 2 && catalog.flights.length)
       await expect(page.locator(".compare").first()).toContainText("amostras");
@@ -41,7 +48,13 @@ test("painéis Full HD, histórico e troca de abas", async ({
     await page.screenshot({ path: info.outputPath("screen" + i + ".png") });
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const name of ["Voo", "Missões", "Engenharia", "Contratos"]) {
+  for (const name of [
+    "Voo",
+    "Missões",
+    "Engenharia",
+    "Contratos",
+    "Pilotagem",
+  ]) {
     await page.getByRole("navigation").getByText(name, { exact: true }).click();
     expect(
       await page.evaluate(() => document.body.scrollWidth),

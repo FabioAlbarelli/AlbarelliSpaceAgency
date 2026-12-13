@@ -5,3 +5,5 @@ Arquivos ASA-NNN_UUID.csv ficam fora do Git. Copie os dados para armazenamento p
 A interface também cataloga relatórios HTML, fichas ASA-NNN.md e veiculo-NOME-REV.md locais. Preserve-os junto com os CSVs. Somente este README é versionado nesta pasta.
 
 Observações manuais da 0.2.2 são gravadas em observations por missão. Preserve também essa pasta. Evite incluir dados pessoais ou credenciais.
+
+Desde a 0.3.0 preserve também commands/manual.jsonl e conditions.json. São registros e preferências locais fora do Git.

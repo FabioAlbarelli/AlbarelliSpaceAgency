@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.3.0 — 13/12/2026
+
+- Pilotagem manual opcional, exclusiva por aba, com autorização em duas etapas, watchdog, liberação e confirmação individual de estágio.
+- Registro de comandos e leituras por sessão, CSV com entradas de controle e interfaces para propostas futuras.
+- Condições locais de contrato, inventário de componentes, histórico da ASA-004 e validação visual anterior do navball. [Relatório e limites](entregas/Codex/flight-controller-v0.3.0.md).
+
 ## 0.2.2 — 13/12/2026
 
 [ASA-003](missions/ASA-003.md) documentada. Navball por eixos locais e reconstrução esférica para arquivos anteriores. Estado de gravação, idade, qualidade por sensor, categorias de evento, notas por missão e origem dos dados de contratos. [Entrega](entregas/Codex/flight-display-refinement-v0.2.2.md).

@@ -40,3 +40,11 @@ Na 0.2.0, throttle é a leitura da potência comandada global de Control.throttl
 Novos campos após engine_throttle, sem reescrever o histórico. forward_local e right_local são vetores JSON unitários XYZ da frente e direita da nave no referencial zênite, norte, leste. parachutes contém estados kRPC em JSON por índice do inventário corrente, como stowed, armed, semi_deployed, deployed e cut. Armado não implica aberto. A primeira observação de abertura parcial ou completa é marcada e pode ocorrer após o instante físico. Recadastro pode mudar índices ou repetir uma observação.
 
 stale, após missing, lista chaves de sensores com valor disponível e mais de dois segundos desde o último callback. TWR herda atraso de massa, empuxo ou altitude. Valores antigos permanecem no CSV para auditoria. A idade mede o recebimento do callback, sem garantir atualização interna do jogo. Os CSVs anteriores não fornecem esse dado. Consulte [projeção e limitações](mission-control.md).
+
+## Extensão 0.3.0
+
+Novos CSVs acrescentam control_inputs, objeto JSON com pitch, yaw, roll, sas, rcs, gear, brakes e lights observados. Os ângulos da nave continuam em colunas distintas. throttle e engine_throttle permanecem nos campos existentes. Os arquivos antigos continuam legíveis sem migração.
+
+telemetry/commands/manual.jsonl recebe um evento por linha. Cruze session e vessel_id com a sessão e o vínculo kRPC. mission, vessel, revision, version, ut e met vêm da última amostra disponível e podem faltar antes do vínculo. utc data o evento. origin identifica a conexão ou a proteção. command, requested, observed, result e reason descrevem pedido e resultado. O mesmo id correlaciona tentativa, envio e leitura. A interface mostra os últimos 25 registros do processo.
+
+A leitura direta ocorre em nova amostra após pelo menos 250 ms. Troca de vínculo, substituição ou liberação pode encerrar a observação sem confirmação, especialmente em estágio. A tentativa de neutro de proteção registra o retorno da chamada sem esperar leitura. Um campo nulo significa leitura ausente. Um envio incerto nunca é repetido automaticamente. Veja [Pilotagem](pilotagem.md).
