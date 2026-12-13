@@ -16,7 +16,7 @@ if __package__:
 else:
     from postflight import events
 
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 ATTITUDE = ["pitch", "heading", "roll"]
 ROOT = Path(__file__).resolve().parents[1]
 HZ = 5
@@ -25,7 +25,7 @@ vertical_speed horizontal_speed speed acceleration pitch heading roll
 static_pressure dynamic_pressure""".split()
 VESSEL = "met mass thrust available_thrust situation".split()
 ORBIT = "apoapsis_altitude periapsis_altitude".split()
-FIELDS = ["ut", *VESSEL, *FLIGHT, "angular_velocity", "current_stage", *ORBIT]
+FIELDS = ["ut", *VESSEL, *FLIGHT, "angular_velocity", "current_stage", "throttle", *ORBIT]
 ERRORS = (RemoteError, TimeoutError, ConnectionError)
 
 
@@ -96,7 +96,7 @@ def subscribe(conn, vessel, orbit, body):
     sensors.properties(vessel.flight(frame), [k for k in FLIGHT if k not in ATTITUDE])
     sensors.properties(vessel.flight(vessel.surface_reference_frame), ATTITUDE)
     sensors.properties(orbit, ORBIT)
-    sensors.properties(vessel.control, ["current_stage"])
+    sensors.properties(vessel.control, ["current_stage", "throttle"])
     sensors.watch("angular_velocity", vessel.angular_velocity, frame)
     sensors.refresh(vessel)
     return sensors
@@ -106,7 +106,7 @@ def display(value):
     return "N/D" if value is None else f"{value:.2f}"
 
 
-def record(conn, vessel, mission, directory, state=None, revision=""):
+def record(conn, vessel, mission, directory, state=None, revision="", emit=None, stop=None):
     if state is None:
         state = {}
     orbit = vessel.orbit
@@ -122,7 +122,8 @@ def record(conn, vessel, mission, directory, state=None, revision=""):
                 vessel=identity[1], body=identity[2], revision=revision)
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{mission}_{session}.csv"
-    print(f"{meta['vessel']} / {meta['body']} — {path}")
+    if not emit:
+        print(f"{meta['vessel']} / {meta['body']} — {path}")
     with path.open("a" if resume else "x", encoding="utf-8", newline="") as file:
         columns = [*meta, "utc", *FIELDS, "twr", "resources", "engine_throttle", "events", "missing"]
         writer = csv.DictWriter(file, columns)
@@ -136,7 +137,7 @@ def record(conn, vessel, mission, directory, state=None, revision=""):
         last_ut = previous.get("ut")
         stage = previous.get("current_stage")
         ready_by = deadline + 1
-        while True:
+        while stop is None or not stop.is_set():
             if time.monotonic() >= check:
                 if (conn.krpc.game_scene.name != "flight"
                         or conn.space_center.active_vessel != vessel
@@ -180,12 +181,16 @@ def record(conn, vessel, mission, directory, state=None, revision=""):
                 row["events"] = " | ".join(changes)
                 row["missing"] = "|".join(sorted(k for k in set(FIELDS).union(data)
                                                   if data.get(k) is None))
-                if changes:
+                if changes and not emit:
                     print("\n" + row["events"].replace("→", "->"))
-                writer.writerow(dict(meta, utc=now(), twr=twr(data, radius, mu), **row))
+                sample = dict(meta, utc=now(), twr=twr(data, radius, mu), **row)
+                writer.writerow(sample)
                 file.flush()
+                if emit:
+                    emit(sample)
                 last_ut = ut
-                print(f"MET {display(row['met'])} s | {row['situation']} | altitude "
+                if not emit:
+                    print(f"MET {display(row['met'])} s | {row['situation']} | altitude "
                       f"{display(row['mean_altitude'])} m | velocidade {display(row['speed'])} m/s "
                       f"| estágio {stage}      ", end="\r", flush=True)
             deadline += 1 / HZ
@@ -196,39 +201,47 @@ def record(conn, vessel, mission, directory, state=None, revision=""):
                 time.sleep(delay)
 
 
-def monitor(mission, probe=False, revision=""):
+def monitor(mission, probe=False, revision="", emit=None, stop=None):
     state = {}
-    while True:
+    while stop is None or not stop.is_set():
         try:
             with krpc.connect(name="ASA Flight Control", address="127.0.0.1",
                               port=50000, timeout=3, stall_timeout=8) as conn:
                 previous = None
-                while True:
+                while stop is None or not stop.is_set():
                     scene = conn.krpc.game_scene.name
                     vessel = conn.space_center.active_vessel if scene == "flight" else None
                     status = (scene, conn.krpc.paused, vessel.name if vessel else None)
                     if status != previous:
                         print(f"\nCena {scene} | pausa {status[1]} | veículo {status[2] or '—'}")
                         previous = status
+                        if emit:
+                            emit(f"Conectado · {scene} · {status[2] or 'sem veículo'}")
                     if probe:
                         return 0
                     if vessel:
-                        record(conn, vessel, mission, ROOT / "telemetry", state, revision)
+                        record(conn, vessel, mission, ROOT / "telemetry", state, revision, emit, stop)
                         state.clear()
                         break  # close releases all streams before rebuilding
                     state.clear()
                     time.sleep(1)
         except ERRORS as exc:
             print(f"\nFalha kRPC — {exc}")
+            if emit:
+                emit("Desconectado · nova tentativa")
             if probe:
                 return 1
             print("Nova tentativa em 3 s.")
-            time.sleep(3)
+            if stop is None:
+                time.sleep(3)
+            else:
+                stop.wait(3)
 
 
 if __name__ == "__main__":
     import re
     parser = argparse.ArgumentParser()
+    parser.add_argument("--cli", action="store_true")
     parser.add_argument("--mission", default="ASA-001")
     parser.add_argument("--probe", action="store_true", help="consulta única sem CSV")
     parser.add_argument("--revision", default="")

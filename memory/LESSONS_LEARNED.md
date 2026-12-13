@@ -6,3 +6,5 @@
 - A validação da fundação ocorreu fora da cena de voo. Não atribuir dados sintéticos à ASA-001.
 
 - ASA-001 mostrou que estágio não identifica fim de voo. Ordenar por UTC antes de avaliar UT. Uma regressão impede concatenar o pré-lançamento anterior. Massa inicial transitória de 9.000 kg sem consumo não permite inferir massa de projeto. Conferir estabilidade e recursos. Usar referencial local para atitude e do astro para velocidade. Uma oscilação perto do solo produziu um segundo falso ápice. Exigir subida acima de 5 m/s antes de rearmar a detecção.
+
+ASA-002 confirmou continuidade em 3 → 2 → 1 → 0. Três linhas com inventário parcial na renovação. O transitório de 11.000 kg ocorreu após uma primeira massa plausível. Não descartar apenas a primeira linha. Massa caiu antes do estágio e houve dois períodos de empuxo. Ajuste do motor não garante empuxo. Quatro degraus de ElectricCharge em landed requerem contexto do jogo. Não converter alertas em causas.

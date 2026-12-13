@@ -1,5 +1,9 @@
 # Histórico
 
+## 0.2.0 — 13/12/2026
+
+Mission Control em PySide6, monitor em segundo plano, histórico, cadastro local, replay, comparação, diagnóstico e contratos por leitura. CLI preservada com --cli. CSV adiciona throttle comandado. ASA-002 encerrada. [Relatório e validação](entregas/Codex/mission-control-v0.2.0.md).
+
 ## 0.1.1 — 13/12/2026
 
 ASA-001 documentada. Continuidade por estágio e retomada de sessão, atitude local, revisão, eventos e ausências, formatação de terminal e comparação pós-voo em HTML/SVG. kRPC 0.8.0 em leitura.

@@ -11,4 +11,4 @@ if not exist ".venv\Scripts\python.exe" (
 set "PY=.venv\Scripts\python.exe"
 "%PY%" -m pip install --disable-pip-version-check -r requirements.txt || exit /b 1
 "%PY%" -m pip check || exit /b 1
-"%PY%" -c "import krpc; from importlib.metadata import version; print('kRPC', version('krpc'))"
+"%PY%" -c "import krpc, PySide6; print(PySide6.__version__); from importlib.metadata import version; print('kRPC', version('krpc'))"
