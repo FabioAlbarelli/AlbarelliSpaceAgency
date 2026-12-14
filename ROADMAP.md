@@ -9,6 +9,27 @@
 - [x] Revisão de atitude, estados, qualidade e notas manuais 0.2.2, validada com histórico e simulação.
 - [x] Navball 0.2.2 aprovado visualmente pela coordenação em voo. ASA-004 documentada.
 - [x] 0.3.0 com autoridade manual, caixa-preta, condições locais e testes de atuação simulados.
-- [ ] [Primeiro ensaio autorizado em solo](docs/pilotagem.md). Medir latência, confirmar sinais, desarme, inventário e leitura efetiva. Validar potência, estágio e voo separadamente.
+- [x] ASA-005 em solo com atuação parcial confirmada pelo jogador e inspeção passiva do veículo em pausa.
+- [ ] Confirmar transferência efetiva, estágio e respostas em voo em ensaios específicos autorizados.
 - [ ] Investigar transientes de massa, carga, FPS, pausas, paraquedas e condições contratuais no KSP.
 - [ ] Comparar revisões distintas do mesmo veículo quando disponíveis. Estudos de PID permanecem futuros.
+
+## Direção estratégica
+
+[Arquitetura orientada a missões](docs/architecture/mission-intelligence.md). Cada objetivo pode ser subdividido em incrementos verificáveis. O próximo desenvolvimento exige autorização.
+
+| Versão | Objetivo | Situação |
+|---|---|---|
+| v0.3.0 | Atuação remota | Entregue, validação parcial |
+| v0.3.1 | Inteligência planetária e veicular | Entregue, inspecionada em pausa |
+| v0.3.2 | Motor de dinâmica de voo e previsão de trajetórias | Futuro |
+| v0.3.3 | Planejamento de contratos e missões personalizadas | Futuro |
+| v0.4.0 | Controladores matemáticos próprios | Futuro |
+| v0.4.1 | Orientação e navegação | Futuro |
+| v0.4.2 | Supervisor de segurança e contingências | Futuro |
+| v0.5.0 | Execução autônoma de missões suborbitais | Futuro |
+| v0.6.0 | Inserção e manobras orbitais | Futuro |
+| v0.7.0 | Encontro orbital e acoplamento | Futuro |
+| v0.8.0 | Construção e manutenção de estações espaciais | Futuro |
+| v0.9.0 | Missões interplanetárias | Futuro |
+| v1.0.0 | Sistema integrado de execução de missões espaciais | Futuro |

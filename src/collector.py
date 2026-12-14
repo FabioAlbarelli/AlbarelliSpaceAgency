@@ -30,7 +30,8 @@ def exclusive(name):
 
 
 class Collector:
-    def __init__(self, pilot=None):
+    def __init__(self, pilot=None, inspections=None):
+        self.inspections = inspections
         self.pilot = pilot
         self.parts = None
         self.lock = Lock()
@@ -64,7 +65,12 @@ class Collector:
                 info = inventory(msg.vessel)
                 self.parts = info["parts"]
                 self.pilot.bind(KspActuator(msg.conn, msg.vessel), msg.session, info)
+            if self.inspections:
+                self.inspections.bind(msg)
             return
+        if self.inspections and isinstance(msg, (asa.Signal, str)):
+            if isinstance(msg, str) or msg.phase not in ("paused", "waiting"):
+                self.inspections.bind(None)
         if self.pilot:
             if isinstance(msg, asa.Signal):
                 if msg.phase in ("paused", "waiting"):
@@ -136,6 +142,8 @@ class Collector:
             self.worker.start()
 
     def finish(self):
+        if self.inspections:
+            self.inspections.bind(None)
         if self.pilot:
             self.pilot.disconnect("Coleta interrompida")
         with self.lock:

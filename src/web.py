@@ -20,6 +20,7 @@ from .collector import Collector
 from .authority import Authority
 from .pilot_socket import serve_pilot, watchdog
 from . import conditions
+from .intelligence import Inspections, history as inspection_history
 
 
 def game_present():
@@ -59,7 +60,8 @@ class Observation(BaseModel):
 def create_app(root=asa.ROOT, token=None, shutdown=None):
     data = root/"telemetry"
     pilot = Authority(data)
-    recorder = Collector(pilot)
+    inspections = Inspections(data/"inspections")
+    recorder = Collector(pilot, inspections)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -192,6 +194,18 @@ def create_app(root=asa.ROOT, token=None, shutdown=None):
             except (KeyError, TypeError, ValueError, AttributeError, OSError):
                 continue
         return sorted(items, key=lambda item: item["utc"], reverse=True)
+
+    @app.get("/api/inspection")
+    def inspection():
+        return dict(status=inspections.status, busy=inspections.busy, latest=next(inspection_history(inspections.path), None))
+
+    @app.post("/api/inspection")
+    def inspect_now(height: float = 0, latitude: float = 0, longitude: float = 0):
+        if not (-1e8 <= height <= 1e10 and -90 <= latitude <= 90 and -180 <= longitude <= 180):
+            raise HTTPException(422)
+        if not inspections.request(height, latitude, longitude):
+            raise HTTPException(409, "Aguarde a coleta ou a inspeção atual")
+        return {"accepted": True}
 
     @app.get("/api/conditions")
     def read_conditions():

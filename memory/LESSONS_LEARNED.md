@@ -16,3 +16,8 @@ ASA-003 — 1.088 amostras da sessão principal perto da vertical. Heading e rol
 - 13/12/2026 — Na ASA-004 houve 1.086 linhas com stale e intervalo máximo UTC de 235 ms. Campos constantes podem ficar sem callback. Avaliar avanço da sessão e leitura de cada comando separadamente.
 - kRPC 0.8.0 mantém throttle após desconexão. A entrada lida pode incluir teclado, SAS e trim e atrasar um passo de física. Ao liberar mantenha a potência e avise o jogador. Releia após avanço do jogo.
 - O nome throttle_locked é ambíguo frente à documentação instalada. Priorizar SolidFuel e conferir motores no jogo. Revalidar o veículo após estágio.
+
+- ASA-005 confirmou throttle_locked falso no Swivel líquido inativo, contrariando a leitura literal do texto instalado. Verificar propelentes e ajuste independente, preservar o campo bruto e qualificar modulação como estimativa. Potência solicitada não prova empuxo.
+- current_stage 3 coexistia com grupos de ativação 0, 1 e 2. Não corrigir com deslocamento global. Separação e ativação são índices diferentes. O grupo −1 tem significado específico.
+- O atraso mínimo de leitura do diário impede medir tempo de resposta físico por simples subtração. Registrar os eventos de relógio e as contribuições de SAS e trim. Pausa pode invalidar liberação e heartbeat ainda em trânsito.
+- Kerbin retornou componente Y negativa na velocidade angular e velocidade escalar positiva. Densidade por altitude divergiu da consulta por posição. Validar orientação com eixos canônicos e com o transformador do jogo.

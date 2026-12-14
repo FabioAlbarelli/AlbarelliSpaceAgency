@@ -1,4 +1,4 @@
-# Web Mission Control 0.3.0
+# Web Mission Control 0.3.1
 
 A aba [Pilotagem](pilotagem.md) compartilha o coletor e o instrumento de atitude. O canal de atuação exige autorização independente.
 
@@ -23,6 +23,7 @@ O inicializador serve apenas 127.0.0.1, confere a porta e aguarda GET /api/healt
 
 | Operação | Recurso |
 |---|---|
+| GET e POST /api/inspection | consultar ou solicitar [inspeção passiva na Engenharia](vehicle-intelligence.md) |
 | GET /api/library | catálogos de missões, documentos e sessões |
 | GET /api/flights/{id} | amostras, qualidade e transições |
 | GET /api/docs/{id} | Markdown ou HTML da lista permitida |

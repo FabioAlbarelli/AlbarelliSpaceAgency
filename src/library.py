@@ -46,7 +46,7 @@ def series(data):
 
 def documents(root):
     files = [root/"README.md", root/"ROADMAP.md", root/"CHANGELOG.md"]
-    for folder in ("missions", "vehicles", "docs", "memory", "entregas/Codex", "telemetry"):
+    for folder in ("missions", "vehicles", "docs", "docs/architecture", "memory", "entregas/Codex", "telemetry"):
         files.extend(sorted((root/folder).glob("*.md")))
     files.extend(sorted((root/"telemetry").glob("*.html")))
     return {key(p): p for p in files if p.is_file() and not p.is_symlink()}

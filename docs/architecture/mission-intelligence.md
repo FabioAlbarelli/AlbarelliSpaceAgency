@@ -1,0 +1,34 @@
+# Computador de voo orientado a missões no KSP
+
+**O comandante define o objetivo. O sistema planeja, avalia, pilota, protege e executa. A telemetria valida.**
+
+A 0.3.1 entrega os dois catálogos passivos e funções escalares independentes. A atuação manual e o histórico existentes continuam separados. As demais linhas definem contratos futuros de software.
+
+| Módulo | Consome | Produz e delimita |
+|---|---|---|
+| [Planetary Intelligence](../planetary-intelligence.md) | catálogo e consultas kRPC | Corpo, atmosfera, referenciais e domínio da consulta |
+| [Vehicle Intelligence](../vehicle-intelligence.md) | vínculo do coletor e árvore de peças | Configuração observada, limites, capacidades e previsões identificadas |
+| Flight Dynamics | corpo, configuração, estado, entradas hipotéticas | Derivadas de estado e esforços com hipóteses físicas |
+| Trajectory Predictor | dinâmica, estado inicial e cenários | Séries por UT, eventos previstos, margens e incerteza |
+| Mission Planner | objetivos, catálogos e previsões | Viabilidade, alternativas e plano versionado para aprovação |
+| Navigation | amostras carimbadas e referenciais | Estado estimado com validade, qualidade e incerteza |
+| Guidance | plano autorizado, estado, previsões | Referências de movimento com limites e validade |
+| Flight Controller | referências e estado | Propostas matemáticas por canal, sujeitas à autoridade do backend |
+| Safety Supervisor | envelope, estado, previsões e contingências aprovadas | Restrições, veto ou solicitação de contingência |
+| Mission Executive | plano, autorização, eventos e veto | Fase, transições justificadas e solicitações de execução |
+| Flight Analysis | plano, previsões congeladas, CSV e diário | Resíduos por UT, explicação das divergências e evidências |
+
+Os consumidores recebem registros serializáveis sem objetos remotos. Usar versão de esquema, identificadores de missão, revisão, configuração, sessão, UT em segundos, UTC de aquisição e frame explícito para vetores. Medidas usam value, unit, source e quality. Ausência usa null. Estados futuros acrescentarão incerteza e prazo de validade. Séries referenciam o estado e a versão do modelo que as produziram. Nenhuma leitura de arquivo concede autoridade. Os módulos analíticos não importam o canal de escrita. O adaptador Python permanece o único ponto de atuação.
+
+## Objetivos futuros
+
+Um objetivo contém tipo, alvo, astro, parâmetros SI, lista de condições mensuráveis com operador, limite, tolerância, duração quando pertinente, prioridade, restrições, origem e evidência exigida. Vincular o plano à configuração e à política de contingência aprovadas. Invalidar premissas após mudança relevante. Tempo sozinho não comprova sucesso.
+
+- Contratos partem dos objetivos ativos do jogo. Identificar lacunas, pedir complemento manual e verificar compatibilidade do veículo. Avaliar estratégias e condições ao longo das previsões. Acompanhar critérios e manter confirmação oficial separada das estimativas.
+- Missões personalizadas podem incluir voo atmosférico, suborbital, órbita, transporte de carga, encontro, acoplamento, estação, transferência interplanetária e recuperação. Exemplo de objetivo composto para um módulo de estação em Kerbin com periastro e apoastro de 100.000 m ASL, inclinação de 0 rad e tolerâncias a aprovar. Sem tolerâncias ou dados essenciais, registrar pendência.
+
+## Segurança futura
+
+Ordem de prioridade obrigatória. Preservar tripulação, proteger a integridade do veículo salvo descartes previstos, manter ou recuperar controle, cumprir objetivos e otimizar recursos. Avaliar aquecimento, pressão dinâmica, limites estruturais, aceleração, estabilidade, ângulo de ataque, combustível, autoridade, terreno, colisão, desvio da missão, falhas, separação e condições de abertura de paraquedas.
+
+A orientação na reentrada dependerá da normal protegida identificada na peça e do escoamento incidente no mesmo referencial. O eixo longitudinal é insuficiente. Uma contingência deve ser válida para a configuração e estar autorizada. Correções dentro do objetivo e mudanças estratégicas têm permissões distintas. Nenhum procedimento de emergência universal, dependência de LLM em tempo real ou execução autônoma nesta versão.

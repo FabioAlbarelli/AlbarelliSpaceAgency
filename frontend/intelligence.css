@@ -1,0 +1,53 @@
+.intel {
+  margin-bottom: 18px;
+  padding: 0 18px 14px;
+  overflow-wrap: anywhere;
+}
+.intel h3 {
+  margin: 0 -18px 14px;
+}
+.intel form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.intel input,
+.intel select {
+  display: block;
+  max-width: 100%;
+  margin: 6px 0 0;
+}
+.intel details {
+  border-top: 1px solid #253d54;
+  padding: 12px 0;
+}
+.intel summary {
+  cursor: pointer;
+  color: var(--cyan);
+  font-weight: 600;
+  padding: 6px 0;
+}
+.intel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 1px;
+  margin: 12px 0;
+  background: #1d3449;
+}
+.intel-grid > div {
+  padding: 10px;
+  background: #0c1b2d;
+  min-width: 0;
+}
+.intel-grid b {
+  display: block;
+  margin: 5px 0;
+  font-variant-numeric: tabular-nums;
+}
+.intel-grid small {
+  display: block;
+}
+.intel p {
+  line-height: 1.5;
+}

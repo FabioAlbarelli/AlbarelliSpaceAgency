@@ -9,3 +9,7 @@ Na v0.1.0 somente leitura. Preserve ambiente e campanhas. Sem comandos de voo, M
 ## Identificação obrigatória de veículos
 
 Antes de orientar a montagem de qualquer novo foguete, aeronave, satélite ou veículo terrestre, apresente sempre um nome e uma descrição prontos para copiar no editor do KSP. A descrição deve identificar a agência, veículo, revisão, missão, classificação, objetivos e modo de controle; inclua propulsão e status quando pertinentes. Mantenha a identificação consistente com as fichas em vehicles e missions. Em melhorias de um veículo existente, atualize a revisão e a descrição conforme necessário.
+
+## Inteligência de missões
+
+A partir da 0.3.1 preserve o [modelo modular](docs/architecture/mission-intelligence.md), as [convenções SI e de referenciais](docs/architecture/reference-frames.md) e o esquema histórico de inspeções. Mantenha as consultas passivas fora do caminho crítico de gravação. Preserve a pilotagem manual da 0.3.0 e a autoridade exclusiva do backend. Não conceda atuação por inspeção, histórico ou previsão. Diferencie relatos, observações, cálculos, estimativas e lacunas. A evolução do roadmap exige incrementos autorizados e verificáveis.

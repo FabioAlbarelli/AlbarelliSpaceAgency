@@ -37,7 +37,12 @@ export function Value({ row, k }: { row: Row; k: string }) {
   return (
     <div className={"value " + state} data-quality={state}>
       <span>
-        {label} {state === "delayed" && <em>Antigo</em>}
+        {label}{" "}
+        {state === "delayed" && (
+          <em title="Mais de 2 s sem callback. O valor pode estar constante ou o sensor pode ter parado.">
+            {row._inactive ? "Antigo · fluxo parado" : "Sem novo sinal >2 s"}
+          </em>
+        )}
         {state === "suspect" && <em>Verificar</em>}
         {state === "estimated" && <em>Estimado</em>}
       </span>
@@ -411,7 +416,11 @@ export function FlightBoard({
         </h3>
         {Object.keys(fuel).length
           ? Object.keys(fuel).map((k) => (
-              <Value key={k} row={{ ...fuel, stale: row.stale }} k={k} />
+              <Value
+                key={k}
+                row={{ ...fuel, stale: row.stale, _inactive: row._inactive }}
+                k={k}
+              />
             ))
           : "N/D"}
         <Value row={row} k="ut" />

@@ -89,6 +89,18 @@ class KspActuator:
             setattr(self.control, channel, value)
 
 
+def modulation(names, independent, flag):
+    if names and "SolidFuel" in names:
+        return "Fixo · SolidFuel"
+    if independent:
+        return "Potência independente"
+    if names and {"LiquidFuel", "Oxidizer"}.issubset(names):
+        return "Modulável estimado · combustível líquido"
+    if flag is True:
+        return "Modulável segundo documentação · verificar"
+    return "Modulação indeterminada"
+
+
 def inventory(vessel):
     """Read once per inventory refresh. Unknown is distinct from absent."""
     parts, engines = None, []
@@ -99,11 +111,10 @@ def inventory(vessel):
     try:
         for index, engine in enumerate(vessel.parts.engines, 1):
             try:
-                fixed = "SolidFuel" in engine.propellant_names
+                names = engine.propellant_names
                 independent = engine.independent_throttle
                 flag = engine.throttle_locked
-                kind = ("Fixo · SolidFuel" if fixed else "Potência independente" if independent
-                        else "Variável segundo API" if flag else "Possível potência fixa")
+                kind = modulation(names, independent, flag)
                 engines.append(dict(index=index, name=engine.part.title, kind=kind,
                                     throttle_locked=flag))
             except (krpc.error.RemoteError, AttributeError):

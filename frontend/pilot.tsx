@@ -421,13 +421,13 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
             })}
             <h3>
               <Layers3 />
-              Estágio {display(stage, "stage")}
+              Estágio atual kRPC {display(stage, "stage")}
             </h3>
             {f?.confirm ? (
               <>
                 <p className="warn">
-                  Confirmar {f.confirm[1]} → {f.confirm[1] - 1}? Ação
-                  individual, sem desfazer. Expira em 6 s.
+                  Confirmar avanço a partir de {f.confirm[1]}? Ação individual,
+                  sem desfazer. Expira em 6 s.
                 </p>
                 <button
                   className="handoff wide"

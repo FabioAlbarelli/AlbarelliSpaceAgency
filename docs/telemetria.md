@@ -48,3 +48,7 @@ Novos CSVs acrescentam control_inputs, objeto JSON com pitch, yaw, roll, sas, rc
 telemetry/commands/manual.jsonl recebe um evento por linha. Cruze session e vessel_id com a sessão e o vínculo kRPC. mission, vessel, revision, version, ut e met vêm da última amostra disponível e podem faltar antes do vínculo. utc data o evento. origin identifica a conexão ou a proteção. command, requested, observed, result e reason descrevem pedido e resultado. O mesmo id correlaciona tentativa, envio e leitura. A interface mostra os últimos 25 registros do processo.
 
 A leitura direta ocorre em nova amostra após pelo menos 250 ms. Troca de vínculo, substituição ou liberação pode encerrar a observação sem confirmação, especialmente em estágio. A tentativa de neutro de proteção registra o retorno da chamada sem esperar leitura. Um campo nulo significa leitura ausente. Um envio incerto nunca é repetido automaticamente. Veja [Pilotagem](pilotagem.md).
+
+## Extensão 0.3.1
+
+O CSV conserva as colunas da 0.3.0. stale identifica tempo sem novo callback por campo. Um valor constante também pode ficar sem callback. A interface separa esse aviso da falta de novas linhas. O evento de diagnóstico agora explicita o intervalo de dois segundos do callback. Consulte [ASA-005](../missions/ASA-005.md) para as medições e [inspeções](vehicle-intelligence.md) para o esquema independente de Engenharia.

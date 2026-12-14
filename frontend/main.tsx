@@ -32,6 +32,7 @@ import {
 } from "./model";
 import { FlightBoard, Plot, Events } from "./instruments";
 import "./style.css";
+import { Intelligence } from "./intelligence";
 import { Pilot } from "./pilot";
 import { Conditions } from "./conditions";
 import { Operations, Notes, csvLabel } from "./operations";
@@ -332,7 +333,7 @@ function App() {
         <div className="heading">
           <div>
             <div className="eyebrow">
-              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.0
+              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.1
             </div>
             <h1>
               {
@@ -430,7 +431,7 @@ function App() {
                 </div>
               )}
               <FlightBoard
-                row={row}
+                row={stale ? { ...row, _inactive: 1 } : row}
                 history={
                   active
                     ? samples
@@ -601,6 +602,9 @@ function App() {
         )}
         {tab === 2 && (
           <>
+            <Intelligence
+              recording={online && (live.recording || live.phase === "paused")}
+            />
             <div className="compare">
               {[
                 [a, A, left],

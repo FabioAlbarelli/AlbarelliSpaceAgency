@@ -39,6 +39,14 @@ test("painéis Full HD, histórico e troca de abas", async ({
       await expect(page.getByText("Armar controle")).toBeDisabled();
     }
     if (i === 1) await expect(page.locator("article h1").first()).toBeVisible();
+    if (i === 2) {
+      const inspection = await page.request.get("/api/inspection");
+      expect(inspection.ok()).toBeTruthy();
+      if ((await inspection.json()).latest)
+        await expect(page.locator(".intel .warn").first()).toContainText(
+          "Histórico",
+        );
+    }
     if (i === 2 && catalog.flights.length)
       await expect(page.locator(".compare").first()).toContainText("amostras");
     await expect(page.locator("h1").first()).toBeVisible();

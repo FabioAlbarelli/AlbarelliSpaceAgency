@@ -18,3 +18,6 @@ Distinguir conectividade, atividade do produtor, persistência e idade de cada l
 
 - 13/12/2026 — Vincular autoridade à conexão, geração e identidade remota. Usar relógio monotônico e verificar validade novamente após leituras lentas. Não repetir operações de resultado incerto. Registrar intenção antes da escrita e distinguir envio de observação por ID.
 - Testar com adaptador isolado e relógio controlado. Separar testes de transporte, interface, histórico e integração real. Verificar geometria dos painéis compartilhados, pois regras de grade herdadas podem deslocar colunas sem causar rolagem horizontal.
+
+- 13/12/2026 — Uma projeção invertível pode usar a convenção errada. Testar pontos de orientação conhecida além da ida e volta. Preservar vetores, época, unidades e origem. Versionar inspeções locais com gravação atômica e distinguir consultas históricas de fluxo ao vivo.
+- Avaliar isolamento com leitor deliberadamente bloqueado e medir separadamente da integração real. Em testes web verificar status HTTP da rota real além da interface com mocks. Uma colisão de nome entre histórico de notas e de inspeções passou no teste visual isolado. Usar instância de teste em porta efêmera quando houver servidor do usuário em atividade.

@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.3.1 — 13/12/2026
+
+- Catálogo do universo do KSP, perfis atmosféricos e inspeções passivas de veículo, componentes e estágios na Engenharia. Histórico local versionado e comparação de configurações.
+- Matemática SI, convenções de referenciais e arquitetura de missões. Sem execução autônoma.
+- [ASA-005](missions/ASA-005.md) analisada. Revisadas a classificação do Swivel, a leitura do contador de estágios e a distinção entre atraso de um sensor e interrupção da série. [Relatório](entregas/Codex/intelligence-foundation-v0.3.1.md).
+
 ## 0.3.0 — 13/12/2026
 
 - Pilotagem manual opcional, exclusiva por aba, com autorização em duas etapas, watchdog, liberação e confirmação individual de estágio.

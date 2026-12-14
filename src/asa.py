@@ -21,7 +21,7 @@ if __package__:
 else:
     from actuation import AXES, SWITCHES
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 ATTITUDE = ["pitch", "heading", "roll"]
 ROOT = Path(__file__).resolve().parents[1]
 HZ = 5
@@ -38,6 +38,7 @@ class Link(NamedTuple):
     conn: object
     vessel: object
     session: str
+    metadata: dict | None = None
 
 
 class Signal(NamedTuple):
@@ -189,7 +190,7 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
         chutes = {}
         if emit:
             emit(Signal("waiting", f"{identity[1]} · primeira amostra"))
-            emit(Link(conn, vessel, session))
+            emit(Link(conn, vessel, session, meta))
         while stop is None or not stop.is_set():
             if time.monotonic() >= check:
                 if (conn.krpc.game_scene.name != "flight"
@@ -221,7 +222,7 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
                     if stage is not None and current != stage:
                         sensors.refresh(vessel)
                         if emit:
-                            emit(Link(conn, vessel, session))
+                            emit(Link(conn, vessel, session, dict(meta, current_stage=current)))
                         if "_delayed" in data:
                             data["_delayed"] = {k for k in data["_delayed"]
                                                 if not k.startswith(("engine_", "resource_", "chute_"))}
@@ -251,7 +252,7 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
                 changes = events(previous, row) + chute_events(chutes, states)
                 old_delayed = state.get("delayed", set())
                 if delayed - old_delayed:
-                    changes.append("sem atualização de " + ", ".join(sorted(delayed-old_delayed)))
+                    changes.append("sem novo callback há mais de 2 s · " + ", ".join(sorted(delayed-old_delayed)))
                 state["delayed"] = delayed
                 if resume:
                     changes.insert(0, "reconexão")

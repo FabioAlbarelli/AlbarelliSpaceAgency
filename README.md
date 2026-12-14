@@ -1,4 +1,4 @@
-# ASA Flight Control 0.3.0 — Flight Controller
+# ASA Flight Control 0.3.1 — Intelligence Foundation
 
 Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
 
@@ -10,9 +10,15 @@ Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 
 4. Para coletar, execute o servidor kRPC 0.8.0 no jogo em 127.0.0.1 porta 50000. Em **Missões**, digite a missão e a revisão e use **Conectar e gravar**. Confira o veículo ativo e a gravação antes da decolagem. Acompanhe **Voo**, compare sessões em **Engenharia** e solicite saldos em **Contratos**.
 5. Use **Encerrar coleta** entre voos e `.\Parar.bat` para fechar o servidor e o coletor deste projeto. Fechar a aba mantém a coleta. Registre os UUIDs na ficha da missão.
 
-**Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. Atuação validada somente em simulação.
+**Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. O comandante confirmou potência, pitch, yaw, roll, SAS e RCS na ASA-005. Estágio e transferência efetiva ainda aguardam validação.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-004](missions/ASA-004.md) e o [relatório da versão](entregas/Codex/flight-controller-v0.3.0.md).
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/intelligence-foundation-v0.3.1.md).
+
+## Engenharia e inteligência de missão
+
+**O comandante define o objetivo. O sistema planeja, avalia, pilota, protege e executa. A telemetria valida.** Essa é a [direção estratégica](docs/architecture/mission-intelligence.md). A etapa atual é de reconhecimento passivo.
+
+Abra **Engenharia** para consultar a última inspeção, inclusive offline. Uma coleta web inicia o reconhecimento automático. Para obter um novo perfil, informe altitude ASL, latitude e longitude e clique em **Inspecionar**. Confira UTC, UT e a identificação da configuração antes de comparar os resultados. A inspeção não envia comandos de voo. Consulte [planetas](docs/planetary-intelligence.md), [veículos e persistência](docs/vehicle-intelligence.md) e [referenciais](docs/architecture/reference-frames.md).
 
 ## Instrumentos e registro
 

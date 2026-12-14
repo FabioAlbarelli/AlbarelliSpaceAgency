@@ -14,7 +14,7 @@ O ASA inicia em **MONITORAMENTO**. Abrir a página, conectar o coletor e reprodu
 
 ## Superfície verificada do kRPC 0.8.0
 
-Inspeção local das definições Python krpc.ksp.spacecenter e documentação instalada KRPC.SpaceCenter.xml. As propriedades abaixo pertencem a Vessel.control. A resposta física ainda requer validação no jogo.
+Inspeção local das definições Python krpc.ksp.spacecenter e documentação instalada KRPC.SpaceCenter.xml. As propriedades abaixo pertencem a Vessel.control. O comandante confirmou seis canais na [ASA-005](../missions/ASA-005.md). Transferência efetiva e estágio seguem pendentes.
 
 | Canal | API | Interpretação |
 |---|---|---|
@@ -26,7 +26,7 @@ Inspeção local das definições Python krpc.ksp.spacecenter e documentação i
 
 Os getters de entrada podem combinar teclado, trim e SAS e refletir o ajuste apenas após o próximo passo de física. A caixa-preta distingue envio e leitura posterior. Não se atribui todo o movimento observado ao ASA.
 
-Inventário lido ao vincular e trocar estágio. Engine.throttle é individual. SolidFuel é classificado como fixo. independent_throttle indica ajuste próprio. Apesar do nome, a documentação instalada descreve throttle_locked verdadeiro como afetado pela potência principal. Essa indicação é provisória, especialmente para peças modificadas. Compare com o motor efetivo no jogo. Uma falha de inventário pode deixar o tipo indisponível.
+Inventário lido ao vincular e trocar estágio. Engine.throttle é individual. SolidFuel é classificado como fixo. independent_throttle indica ajuste próprio. Apesar do nome, a documentação instalada descreve throttle_locked verdadeiro como afetado pela potência principal. No Swivel inativo o jogo retornou falso. A 0.3.1 usa também o par LiquidFuel e Oxidizer para indicar provável modulação. Essa indicação é provisória, especialmente para peças modificadas. Compare com o motor efetivo no jogo. Uma falha de inventário pode deixar o tipo indisponível.
 
 ## Arquitetura e segurança
 
