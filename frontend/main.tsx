@@ -32,6 +32,7 @@ import {
 } from "./model";
 import { FlightBoard, Plot, Events } from "./instruments";
 import "./style.css";
+import { Simulation } from "./simulation";
 import { Intelligence } from "./intelligence";
 import { Pilot } from "./pilot";
 import { Conditions } from "./conditions";
@@ -117,6 +118,7 @@ function useLink() {
 }
 
 function App() {
+  const [engineering, section] = useState(0);
   const [tab, go] = useState(0),
     [lib, list] = useState(blank),
     [error, alert] = useState("");
@@ -333,7 +335,7 @@ function App() {
         <div className="heading">
           <div>
             <div className="eyebrow">
-              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.1
+              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.2
             </div>
             <h1>
               {
@@ -602,43 +604,79 @@ function App() {
         )}
         {tab === 2 && (
           <>
-            <Intelligence
-              recording={online && (live.recording || live.phase === "paused")}
-            />
-            <div className="compare">
+            <div
+              className="subtabs"
+              role="group"
+              aria-label="Seções da Engenharia"
+            >
               {[
-                [a, A, left],
-                [b, B, right],
-              ].map(([id, set, f], i) => (
-                <section key={i}>
-                  <label className={i ? "warn" : "cyan"}>
-                    Voo {i ? "B" : "A"}
-                    <select
-                      value={String(id)}
-                      onChange={(e) => (set as typeof A)(e.target.value)}
-                    >
-                      <option value="">Selecionar voo</option>
-                      <Options items={lib.flights} />
-                    </select>
-                  </label>
-                  <small>{(f as Flight).stats}</small>
-                </section>
+                "Visão geral",
+                "Corpos celestes",
+                "Veículo",
+                "Propulsão",
+                "Estágios",
+                "Segurança",
+                "Análise de voo",
+                "Simulação",
+              ].map((title, i) => (
+                <button
+                  key={title}
+                  aria-pressed={engineering === i}
+                  onClick={() => section(i)}
+                >
+                  {title}
+                </button>
               ))}
             </div>
-            <p>
-              Tempo MET em segundos · Interrupções acima de 0,5 s UT · Atitude
-              0.1.0 relativa ao astro, incompatível com a local
-            </p>
-            <div className="charts">
-              {plots.map((k) => (
-                <Plot key={k} k={k} groups={[left.rows, right.rows]} />
-              ))}
-            </div>
-            <div className="compare">
-              {[left, right].map((f, i) => (
-                <Events key={i} messages={f.messages} />
-              ))}
-            </div>
+            {engineering === 7 && <Simulation flights={lib.flights} />}
+            {engineering < 6 && (
+              <Intelligence
+                page={engineering}
+                recording={
+                  online && (live.recording || live.phase === "paused")
+                }
+              />
+            )}
+            {(engineering === 0 || engineering === 6) && (
+              <div className="compare">
+                {[
+                  [a, A, left],
+                  [b, B, right],
+                ].map(([id, set, f], i) => (
+                  <section key={i}>
+                    <label className={i ? "warn" : "cyan"}>
+                      Voo {i ? "B" : "A"}
+                      <select
+                        value={String(id)}
+                        onChange={(e) => (set as typeof A)(e.target.value)}
+                      >
+                        <option value="">Selecionar voo</option>
+                        <Options items={lib.flights} />
+                      </select>
+                    </label>
+                    <small>{(f as Flight).stats}</small>
+                  </section>
+                ))}
+              </div>
+            )}
+            {engineering === 6 && (
+              <>
+                <p>
+                  Tempo MET em segundos · Interrupções acima de 0,5 s UT ·
+                  Atitude 0.1.0 relativa ao astro, incompatível com a local
+                </p>
+                <div className="charts">
+                  {plots.map((k) => (
+                    <Plot key={k} k={k} groups={[left.rows, right.rows]} />
+                  ))}
+                </div>
+                <div className="compare">
+                  {[left, right].map((f, i) => (
+                    <Events key={i} messages={f.messages} />
+                  ))}
+                </div>
+              </>
+            )}
           </>
         )}
         {tab === 3 && (

@@ -2,14 +2,14 @@
 
 **O comandante define o objetivo. O sistema planeja, avalia, pilota, protege e executa. A telemetria valida.**
 
-A 0.3.1 entrega os dois catálogos passivos e funções escalares independentes. A atuação manual e o histórico existentes continuam separados. As demais linhas definem contratos futuros de software.
+A 0.3.1 entrega os dois catálogos passivos e funções escalares independentes. A 0.3.2 implementa [Flight Dynamics](../flight-dynamics.md) e [Trajectory Predictor](../trajectory-predictor.md) offline. O adaptador src/forecasts.py extrai uma configuração da inspeção. O processo src/offline.py só recebe JSON e retorna estruturas calculadas, sem objetos ou canais do KSP. O tempo da previsão é relativo ao início simulado. A atuação manual e o histórico existentes continuam separados. As demais linhas definem contratos futuros de software.
 
 | Módulo | Consome | Produz e delimita |
 |---|---|---|
 | [Planetary Intelligence](../planetary-intelligence.md) | catálogo e consultas kRPC | Corpo, atmosfera, referenciais e domínio da consulta |
 | [Vehicle Intelligence](../vehicle-intelligence.md) | vínculo do coletor e árvore de peças | Configuração observada, limites, capacidades e previsões identificadas |
 | Flight Dynamics | corpo, configuração, estado, entradas hipotéticas | Derivadas de estado e esforços com hipóteses físicas |
-| Trajectory Predictor | dinâmica, estado inicial e cenários | Séries por UT, eventos previstos, margens e incerteza |
+| Trajectory Predictor | dinâmica, estado inicial e cenários | Séries por tempo relativo, eventos previstos, margens e incerteza |
 | Mission Planner | objetivos, catálogos e previsões | Viabilidade, alternativas e plano versionado para aprovação |
 | Navigation | amostras carimbadas e referenciais | Estado estimado com validade, qualidade e incerteza |
 | Guidance | plano autorizado, estado, previsões | Referências de movimento com limites e validade |

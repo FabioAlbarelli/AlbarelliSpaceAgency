@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.3.2 — 13/12/2026
+
+- Propagação 3D offline por RK4, perfis atmosféricos, propulsão limitada, eventos, órbitas e sensibilidade determinística.
+- Engenharia com navegação secundária, simulação, oito gráficos e comparação com registros locais. Inspeção detalhada opcional do astro atual.
+- Balanço de massa da ASA-005, reconstruções históricas e [proposta ASA-006](missions/plans/ASA-006.md). [Relatório](entregas/Codex/flight-dynamics-v0.3.2.md).
+
 ## 0.3.1 — 13/12/2026
 
 - Catálogo do universo do KSP, perfis atmosféricos e inspeções passivas de veículo, componentes e estágios na Engenharia. Histórico local versionado e comparação de configurações.

@@ -1,0 +1,50 @@
+.subtabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.subtabs button {
+  font-size: 14px;
+  padding: 10px 14px;
+}
+.subtabs [aria-pressed="true"] {
+  background: #10374b;
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+.sim .intel form,
+.params {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  align-items: end;
+  gap: 14px;
+  margin: 16px 0;
+}
+.sim .params,
+.sim details,
+.sim .long {
+  grid-column: 1/-1;
+}
+.sim label {
+  min-width: 0;
+}
+.sim select,
+.sim input {
+  width: 100%;
+}
+.sim pre {
+  white-space: pre-wrap;
+  max-height: 380px;
+  overflow: auto;
+}
+.sim .primary {
+  min-height: 44px;
+}
+.sim details {
+  width: 100%;
+  min-width: 0;
+}
+.sim .intel-grid small.warn {
+  margin-top: 4px;
+}

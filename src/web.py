@@ -19,7 +19,7 @@ from .analysis import query_contracts, diagnose
 from .collector import Collector
 from .authority import Authority
 from .pilot_socket import serve_pilot, watchdog
-from . import conditions
+from . import conditions, forecasts
 from .intelligence import Inspections, history as inspection_history
 
 
@@ -75,6 +75,7 @@ def create_app(root=asa.ROOT, token=None, shutdown=None):
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.collector = recorder
+    forecasts.routes(app, data)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     def allowed(req):
@@ -200,10 +201,10 @@ def create_app(root=asa.ROOT, token=None, shutdown=None):
         return dict(status=inspections.status, busy=inspections.busy, latest=next(inspection_history(inspections.path), None))
 
     @app.post("/api/inspection")
-    def inspect_now(height: float = 0, latitude: float = 0, longitude: float = 0):
+    def inspect_now(height: float = 0, latitude: float = 0, longitude: float = 0, detailed: bool = False):
         if not (-1e8 <= height <= 1e10 and -90 <= latitude <= 90 and -180 <= longitude <= 180):
             raise HTTPException(422)
-        if not inspections.request(height, latitude, longitude):
+        if not inspections.request(height, latitude, longitude, detailed):
             raise HTTPException(409, "Aguarde a coleta ou a inspeção atual")
         return {"accepted": True}
 

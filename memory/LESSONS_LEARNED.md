@@ -21,3 +21,7 @@ ASA-003 — 1.088 amostras da sessão principal perto da vertical. Heading e rol
 - current_stage 3 coexistia com grupos de ativação 0, 1 e 2. Não corrigir com deslocamento global. Separação e ativação são índices diferentes. O grupo −1 tem significado específico.
 - O atraso mínimo de leitura do diário impede medir tempo de resposta físico por simples subtração. Registrar os eventos de relógio e as contribuições de SAS e trim. Pausa pode invalidar liberação e heartbeat ainda em trânsito.
 - Kerbin retornou componente Y negativa na velocidade angular e velocidade escalar positiva. Densidade por altitude divergiu da consulta por posição. Validar orientação com eixos canônicos e com o transformador do jogo.
+
+- ASA-005 · 1.500 kg nos três tanques líquidos, mais 40 kg de monopropelente na cápsula. O combustível do Swivel não equivale a massa total menos massa seca.
+- ASA-002 e ASA-003 · CdA de referência 0,445 m². ASA-004 inclinada mostrou divergência. Na comparação vertical com ASA-003, q máximo foi subestimado em 24,4% apesar da proximidade de velocidade máxima. Priorizar uma nova inspeção de 41 níveis e registrar orientação e configuração reais. Não extrapolar coeficiente para outros veículos.
+- Tratar separação, abertura e orientação como hipóteses explícitas. A previsão offline e a janela matemática do Swivel não constituem evidência de execução contratual.

@@ -66,7 +66,8 @@ def scan(link, row, query):
     context.update(krpc_client=version("krpc"), game=os.getenv("ASA_GAME_VERSION"), mods=os.getenv("ASA_MOD_PROFILE"),
                    ut_start=sc.ut, **query)
     data = vehicle(vessel, body)
-    catalog = {name: planet(b, query["height"], query["latitude"], query["longitude"])
+    catalog = {name: planet(b, query["height"], query["latitude"], query["longitude"],
+                            40 if name == row["body"] and query.get("detailed") else 4)
                for name, b in sc.bodies.items()}
     context["ut_end"] = sc.ut
     if (sc.active_vessel != vessel or vessel.control.current_stage != stage or
@@ -92,11 +93,11 @@ class Inspections:
                 self.row = link.metadata
                 self._schedule(dict(height=0, latitude=0, longitude=0))
 
-    def request(self, height, latitude, longitude):
+    def request(self, height, latitude, longitude, detailed=False):
         with self.lock:
             if not self.link or not self.row or self.busy:
                 return False
-            self._schedule(dict(height=height, latitude=math.radians(latitude), longitude=math.radians(longitude)))
+            self._schedule(dict(height=height, latitude=math.radians(latitude), longitude=math.radians(longitude), detailed=detailed))
             return True
 
     def _schedule(self, query):

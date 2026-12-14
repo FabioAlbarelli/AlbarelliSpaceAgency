@@ -21,3 +21,6 @@ Distinguir conectividade, atividade do produtor, persistência e idade de cada l
 
 - 13/12/2026 — Uma projeção invertível pode usar a convenção errada. Testar pontos de orientação conhecida além da ida e volta. Preservar vetores, época, unidades e origem. Versionar inspeções locais com gravação atômica e distinguir consultas históricas de fluxo ao vivo.
 - Avaliar isolamento com leitor deliberadamente bloqueado e medir separadamente da integração real. Em testes web verificar status HTTP da rota real além da interface com mocks. Uma colisão de nome entre histórico de notas e de inspeções passou no teste visual isolado. Usar instância de teste em porta efêmera quando houver servidor do usuário em atividade.
+
+- 13/12/2026 — Congelar entradas, origem, versão e integração antes do experimento. Separar reconstrução com observações, calibração, verificação independente e previsão prospectiva. Comparar refinamento de passo com soluções analíticas e medir resíduos físicos separadamente.
+- Materializar iteradores de passagem única antes de calcular resíduos em múltiplos canais. Testar recuperação sem o arquivo de origem. Nos gráficos, selecionar a curva SVG e não os ícones do cabeçalho. Isolar cálculos intensivos do interpretador usado pelo coletor.

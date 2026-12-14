@@ -23,3 +23,5 @@ Em Engenharia, defina altitude ASL em metros e latitude e longitude em graus. Na
 - Flight.speed_of_sound está disponível junto à nave, em m/s. Não há velocidade do som geral por ponto neste perfil. Não se extrapola com uma atmosfera exponencial.
 
 A [base matemática](architecture/reference-frames.md) usa raio equatorial R, parâmetro μ, latitude φ e velocidade angular ω. Escape √(2μ/R), circular √(μ/R) e velocidade tangencial |ω|R cos φ são referências ideais em m/s na superfície esférica. Não levam em conta colisão com relevo, arrasto ou trajetória viável. Consulte o [esquema local](vehicle-intelligence.md) para reutilizar as medições.
+
+Desde a 0.3.2, **Perfil detalhado** solicita 41 níveis equidistantes do corpo atual, além da altura solicitada quando distinta. Perfis padrão permanecem inalterados. A consulta adicional só é feita sob demanda no vínculo existente. [Uso no modelo](flight-dynamics.md).

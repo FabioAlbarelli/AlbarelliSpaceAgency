@@ -22,7 +22,7 @@
 |---|---|---|
 | v0.3.0 | Atuação remota | Entregue, validação parcial |
 | v0.3.1 | Inteligência planetária e veicular | Entregue, inspecionada em pausa |
-| v0.3.2 | Motor de dinâmica de voo e previsão de trajetórias | Futuro |
+| v0.3.2 | Motor de dinâmica de voo e previsão de trajetórias | Entregue offline, [ASA-006](missions/plans/ASA-006.md) pendente |
 | v0.3.3 | Planejamento de contratos e missões personalizadas | Futuro |
 | v0.4.0 | Controladores matemáticos próprios | Futuro |
 | v0.4.1 | Orientação e navegação | Futuro |

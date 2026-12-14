@@ -153,13 +153,35 @@ function show(x: unknown): string {
   if (typeof x === "boolean") return x ? "Sim" : "Não";
   if (typeof x === "number")
     return x.toLocaleString("pt-BR", {
-      maximumSignificantDigits: 8,
+      maximumSignificantDigits: 6,
       notation:
         Math.abs(x) >= 1e10 || (x !== 0 && Math.abs(x) < 1e-4)
           ? "scientific"
           : "standard",
     });
   return String(x);
+}
+function measurement(key: string, value: unknown) {
+  if (!Array.isArray(value)) return show(value);
+  const vector = (v: unknown[]) =>
+    v.map((n, i) => "XYZW"[i] + " " + show(n)).join(" · ");
+  if (
+    [
+      "center_of_mass",
+      "rotation",
+      "angular_velocity",
+      "moment_of_inertia",
+    ].includes(key)
+  )
+    return vector(value);
+  if (["bounding_box", "available_torque"].includes(key))
+    return value.map((v, i) => (
+      <span style={{ display: "block" }} key={i}>
+        {(key === "bounding_box" ? ["Mín", "Máx"] : ["Pos", "Neg"])[i]} ·{" "}
+        {Array.isArray(v) ? vector(v) : show(v)}
+      </span>
+    ));
+  return show(value);
 }
 function Grid({ data }: { data: Fields }) {
   return (
@@ -170,7 +192,7 @@ function Grid({ data }: { data: Fields }) {
           <b>
             {k === "id" || k === "parent"
               ? String(d.value ?? "N/D")
-              : show(d.value)}{" "}
+              : measurement(k, d.value)}{" "}
             {d.unit !== "1" && d.value != null ? d.unit : ""}
           </b>
           <small
@@ -231,7 +253,7 @@ function StageList({
     </>
   );
 }
-function Profile({ r }: { r: Report }) {
+function Profile({ r, page }: { r: Report; page: number }) {
   const [selected, select] = useState("");
   const v = r.vehicle,
     c = r.context;
@@ -281,7 +303,7 @@ function Profile({ r }: { r: Report }) {
         Sessão {c.session} · UT {show(c.ut_start)} a {show(c.ut_end)} s · KSP{" "}
         {c.game || "N/D"} · Mods {c.mods || "N/D"}
       </small>
-      <details open>
+      <details hidden={page > 1} open>
         <summary>Corpo celeste · {name}</summary>
         <select
           aria-label="Corpo celeste"
@@ -316,11 +338,11 @@ function Profile({ r }: { r: Report }) {
           </>
         )}
       </details>
-      <details>
+      <details hidden={page !== 0 && page !== 2} open={page === 2}>
         <summary>Veículo · controle, estabilidade e indicadores</summary>
         <Grid data={v.summary} />
       </details>
-      <details>
+      <details hidden={page !== 0 && page !== 3} open={page === 3}>
         <summary>Propulsão e combustíveis</summary>
         {pieces.some((i) => i.engine) ? (
           pieces.map(
@@ -345,7 +367,7 @@ function Profile({ r }: { r: Report }) {
             ),
         )}
       </details>
-      <details>
+      <details hidden={page !== 0 && page !== 4} open={page === 4}>
         <summary>Estágios · ativação e separação</summary>
         <p>
           Ativação por número kRPC · massas e Δv previstos. −1 indica ausência
@@ -355,7 +377,7 @@ function Profile({ r }: { r: Report }) {
         <p>Grupos de separação</p>
         <StageList rows={v.decouple_stages} pieces={pieces} />
       </details>
-      <details>
+      <details hidden={page !== 0 && page !== 5} open={page === 5}>
         <summary>
           Inventário · proteção térmica e recuperação ({pieces.length})
         </summary>
@@ -369,7 +391,7 @@ function Profile({ r }: { r: Report }) {
           </details>
         ))}
       </details>
-      <details open>
+      <details hidden={page !== 0 && page !== 5} open>
         <summary>Diagnóstico · veículo e corpo selecionado</summary>
         <p>
           {Object.entries(counts)
@@ -406,7 +428,13 @@ function Profile({ r }: { r: Report }) {
 }
 
 const Snapshot = memo(Profile);
-export function Intelligence({ recording }: { recording: boolean }) {
+export function Intelligence({
+  recording,
+  page,
+}: {
+  recording: boolean;
+  page: number;
+}) {
   const [state, set] = useState<Response>(),
     [error, fail] = useState(""),
     [rev, reload] = useState(0);
@@ -466,6 +494,10 @@ export function Intelligence({ recording }: { recording: boolean }) {
             />
           </label>
         ))}
+        <label>
+          <input name="detailed" type="checkbox" value="true" /> Perfil
+          detalhado · 41 níveis no corpo atual
+        </label>
         <button className="primary" disabled={!recording || state?.busy}>
           <ScanLine />
           Inspecionar
@@ -478,7 +510,7 @@ export function Intelligence({ recording }: { recording: boolean }) {
         {error || state?.status} · Consulta pontual, sem atualização contínua.
       </p>
       {state?.latest ? (
-        <Snapshot key={state.latest.utc} r={state.latest} />
+        <Snapshot page={page} key={state.latest.utc + page} r={state.latest} />
       ) : (
         <p>Sem inspeção local. Inicie uma coleta em Missões.</p>
       )}

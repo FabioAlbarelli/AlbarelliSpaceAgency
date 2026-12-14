@@ -1,4 +1,4 @@
-# ASA Flight Control 0.3.1 — Intelligence Foundation
+# ASA Flight Control 0.3.2 — Flight Dynamics & Trajectory Predictor
 
 Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
 
@@ -12,11 +12,13 @@ Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 
 
 **Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. O comandante confirmou potência, pitch, yaw, roll, SAS e RCS na ASA-005. Estágio e transferência efetiva ainda aguardam validação.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/intelligence-foundation-v0.3.1.md).
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/flight-dynamics-v0.3.2.md).
 
 ## Engenharia e inteligência de missão
 
-**O comandante define o objetivo. O sistema planeja, avalia, pilota, protege e executa. A telemetria valida.** Essa é a [direção estratégica](docs/architecture/mission-intelligence.md). A etapa atual é de reconhecimento passivo.
+**O comandante define o objetivo. O sistema planeja, avalia, pilota, protege e executa. A telemetria valida.** Essa é a [direção estratégica](docs/architecture/mission-intelligence.md). A etapa atual permite prever trajetórias offline, sem atuação.
+
+Em **Engenharia → Simulação**, selecione uma inspeção local, o corpo e o cenário. Revise as hipóteses antes de calcular. Recupere previsões em A e escolha outra previsão ou voo histórico em B. A [ASA-006](missions/plans/ASA-006.md) é uma proposta de ensaio ainda não executada. Consulte [dinâmica](docs/flight-dynamics.md), [preditor](docs/trajectory-predictor.md), [calibração](docs/model-calibration.md) e [validação](docs/simulation-validation.md).
 
 Abra **Engenharia** para consultar a última inspeção, inclusive offline. Uma coleta web inicia o reconhecimento automático. Para obter um novo perfil, informe altitude ASL, latitude e longitude e clique em **Inspecionar**. Confira UTC, UT e a identificação da configuração antes de comparar os resultados. A inspeção não envia comandos de voo. Consulte [planetas](docs/planetary-intelligence.md), [veículos e persistência](docs/vehicle-intelligence.md) e [referenciais](docs/architecture/reference-frames.md).
 

@@ -65,7 +65,7 @@ def atmosphere(body, height, lat, lon):
                 temperature_at=datum(read(body, "temperature_at", pos, frame) if pos is not None else None, "K"))
 
 
-def planet(body, height, lat, lon):
+def planet(body, height, lat, lon, divisions=4):
     data = fields(body, """name is_star mass:kg equatorial_radius:m gravitational_parameter:m³/s²
         surface_gravity:m/s² rotational_period:s rotational_speed:rad/s rotation_angle:rad
         has_atmosphere atmosphere_depth:m has_atmospheric_oxygen sphere_of_influence:m
@@ -85,7 +85,7 @@ def planet(body, height, lat, lon):
         top = data["atmosphere_depth"]["value"]
         levels = {0, height}
         if top and top > 0:
-            levels.update(top*i/4 for i in range(1, 5))
+            levels.update(top*i/divisions for i in range(1, divisions+1))
         profile = [atmosphere(body, h, lat, lon) for h in sorted(levels)]
     return dict(physical=data, orbit=fields(orbit, """semi_major_axis:m eccentricity inclination:rad
                 longitude_of_ascending_node:rad argument_of_periapsis:rad mean_anomaly_at_epoch:rad epoch:s period:s"""),

@@ -225,7 +225,11 @@ export const Plot = memo(function Plot({
   groups,
   k,
   cursor,
+  horizontal = false,
+  simulated = 0,
 }: {
+  simulated?: number;
+  horizontal?: boolean;
   groups: Row[][];
   k: string;
   cursor?: number;
@@ -234,7 +238,7 @@ export const Plot = memo(function Plot({
     rows.map((r) => {
       const delayed = String(r.stale || "").split("|");
       return [
-        numeric(r, "met"),
+        numeric(r, horizontal ? "distance" : "met"),
         delayed.includes(k) || delayed.includes("met") ? null : numeric(r, k),
         numeric(r, "ut"),
       ];
@@ -263,7 +267,8 @@ export const Plot = memo(function Plot({
     <section className="plot">
       <h3>
         <Activity />
-        {metrics[k][0]} <small>{metrics[k][1]}</small>
+        {horizontal ? "Altitude × alcance" : metrics[k][0]}{" "}
+        <small>{metrics[k][1]}</small>
       </h3>
       {!valid.length ? (
         <p>Sem amostras válidas</p>
@@ -282,7 +287,8 @@ export const Plot = memo(function Plot({
                 ).toLocaleString("pt-BR")}
               </text>
               <text x={62 + (i * 398) / 3} y={149} textAnchor="middle">
-                {fmt(start + (i * (end - start)) / 3, 1)}s
+                {fmt(start + (i * (end - start)) / 3, 1)}
+                {horizontal ? "m" : "s"}
               </text>
             </g>
           ))}
@@ -295,7 +301,11 @@ export const Plot = memo(function Plot({
                 continue;
               }
               d +=
-                (last === null || u! <= last || u! - last > 0.5 ? "M" : "L") +
+                (last === null ||
+                u! <= last ||
+                (i >= simulated && u! - last > 0.5)
+                  ? "M"
+                  : "L") +
                 X(x!).toFixed(2) +
                 " " +
                 Y(y!).toFixed(2);
