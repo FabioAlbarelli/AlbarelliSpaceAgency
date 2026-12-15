@@ -1,4 +1,6 @@
-"""Read-only historical diagnostics, independent of the prediction inputs."""
+"""Read-only historical diagnostics and opt-in retrospective calibration."""
+from hashlib import sha256
+from .atmosphere import interpolate
 import csv
 from datetime import datetime
 from math import isfinite, radians, sin, cos, asin, sqrt
@@ -100,3 +102,35 @@ def residuals(rows, prediction, until):
             output[key] = dict(count=len(errors),bias=sum(errors)/len(errors),
                                rms=sqrt(sum(x*x for x in errors)/len(errors)))
     return output
+
+def reconstructed(folder, world):
+    """Experimental lower atmosphere for stock Kerbin only."""
+    if folder is None:
+        raise ValueError("Histórico local ausente")
+    path = folder/"ASA-003_30928dd5c723492ca45d254a8591a168.csv"
+    if (world.name!="Kerbin" or world.radius!=600000 or world.top!=70000
+            or tuple(x[0] for x in world.profile)!=(0,17500,35000,52500,70000) or not path.is_file() or path.is_symlink()):
+        raise ValueError("Requer perfil esparso de Kerbin e histórico ASA-003 local")
+    bins = {}
+    fields = ("mean_altitude","speed","vertical_speed","dynamic_pressure","static_pressure")
+    with path.open(encoding="utf-8-sig") as stream:
+        prev = None
+        for r in csv.DictReader(stream):
+            if r["situation"]!="flying" and prev is None:
+                continue
+            if (r["situation"]!="flying" or r["current_stage"]!="2" or r["body"]!="Kerbin"
+                    or r["session"]!="30928dd5c723492ca45d254a8591a168"):
+                break
+            last,prev = prev,r
+            if last is None or not contiguous(last,r) or not valid(r,fields):
+                continue
+            h,v,z,q,p = (float(r[k]) for k in fields)
+            if 0<h<17500 and v>100 and min(q,p,z)>0:
+                bins.setdefault(int(h//500),[]).append((h,2*q/v**2,p))
+    nodes = sorted(tuple(map(median,zip(*group))) for group in bins.values() if len(group)>=2)
+    if len(nodes)<25 or nodes[-1][0]<16000:
+        raise ValueError("Cobertura insuficiente da ASA-003")
+    base = (world.profile[0],*nodes,*world.profile[1:])
+    profile = tuple((h,*interpolate(base,h,"log")) for h in range(0,70001,1750))
+    return profile,dict(source="ASA-003",sha256=sha256(path.read_bytes()).hexdigest(),
+                        bins=len(nodes),span=[nodes[0][0],nodes[-1][0]])

@@ -21,13 +21,13 @@ if __package__:
 else:
     from actuation import AXES, SWITCHES
 
-VERSION = "0.3.2"
+VERSION = "0.3.2.1"
 ATTITUDE = ["pitch", "heading", "roll"]
 ROOT = Path(__file__).resolve().parents[1]
 HZ = 5
 FLIGHT = """mean_altitude surface_altitude bedrock_altitude latitude longitude
 vertical_speed horizontal_speed speed acceleration pitch heading roll
-static_pressure dynamic_pressure""".split()
+static_pressure dynamic_pressure atmosphere_density true_air_speed mach angle_of_attack static_air_temperature""".split()
 VESSEL = "met mass thrust available_thrust situation".split()
 ORBIT = "apoapsis_altitude periapsis_altitude".split()
 FIELDS = ["ut", *VESSEL, *FLIGHT, "angular_velocity", "current_stage", "throttle", *ORBIT]

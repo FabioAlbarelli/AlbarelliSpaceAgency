@@ -227,7 +227,13 @@ export const Plot = memo(function Plot({
   cursor,
   horizontal = false,
   simulated = 0,
+  residual = false,
+  markers = [],
+  boundary = null,
 }: {
+  residual?: boolean;
+  markers?: { time: number; name: string }[];
+  boundary?: number | null;
   simulated?: number;
   horizontal?: boolean;
   groups: Row[][];
@@ -239,8 +245,14 @@ export const Plot = memo(function Plot({
       const delayed = String(r.stale || "").split("|");
       return [
         numeric(r, horizontal ? "distance" : "met"),
-        delayed.includes(k) || delayed.includes("met") ? null : numeric(r, k),
+        delayed.includes("met") || (k !== "mass" && delayed.includes(k))
+          ? null
+          : residual && r[k] != null
+            ? Number(r[k])
+            : numeric(r, k),
         numeric(r, "ut"),
+        Number(r.gap || 0),
+        Number(delayed.includes(k)),
       ];
     }),
   );
@@ -267,8 +279,16 @@ export const Plot = memo(function Plot({
     <section className="plot">
       <h3>
         <Activity />
-        {horizontal ? "Altitude × alcance" : metrics[k][0]}{" "}
-        <small>{metrics[k][1]}</small>
+        {residual ? "Δ " : ""}
+        {horizontal
+          ? "Altitude × alcance"
+          : k === "distance"
+            ? "Alcance"
+            : metrics[k][0]}{" "}
+        <small>
+          {k === "distance" ? "m" : metrics[k][1]} ·{" "}
+          {horizontal ? "alcance" : "MET"}
+        </small>
       </h3>
       {!valid.length ? (
         <p>Sem amostras válidas</p>
@@ -292,10 +312,57 @@ export const Plot = memo(function Plot({
               </text>
             </g>
           ))}
+          {!horizontal && boundary != null && boundary < end && (
+            <rect
+              x={X(Math.max(boundary, start))}
+              y={12}
+              width={460 - X(Math.max(boundary, start))}
+              height={117}
+              fill="#ffbf6019"
+            />
+          )}
+          {!horizontal &&
+            markers
+              .filter(
+                (m) =>
+                  m.time >= start &&
+                  m.time <= end &&
+                  !m.name.startsWith("Intervalo"),
+              )
+              .map((m, i) => (
+                <line
+                  key={i}
+                  x1={X(m.time)}
+                  x2={X(m.time)}
+                  y1={12}
+                  y2={129}
+                  stroke="#ffbf60"
+                  strokeDasharray="3 4"
+                >
+                  <title>
+                    {m.name} · {m.time.toFixed(2)} s
+                  </title>
+                </line>
+              ))}
           {lines.map((line, i) => {
             let last: number | null = null,
               d = "";
-            for (const [x, y, u] of line) {
+            const dots = [];
+            for (const [x, y, u, gap, old] of line) {
+              if (gap) last = null;
+              if (old && [x, y, u].every(Number.isFinite)) {
+                dots.push(
+                  <circle
+                    key={dots.length}
+                    cx={X(x!)}
+                    cy={Y(y!)}
+                    r={1.3}
+                    fill="#8595a6"
+                  />,
+                );
+                last = null;
+                continue;
+              }
               if (![x, y, u].every(Number.isFinite)) {
                 last = null;
                 continue;
@@ -312,14 +379,17 @@ export const Plot = memo(function Plot({
               last = u;
             }
             return (
-              <path
-                key={i}
-                d={d}
-                fill="none"
-                stroke={i ? "#ffbf60" : "#41d4e9"}
-                strokeWidth="2"
-                vectorEffect="non-scaling-stroke"
-              />
+              <g key={i}>
+                {dots}
+                <path
+                  strokeLinecap="round"
+                  d={d}
+                  fill="none"
+                  stroke={i ? "#ffbf60" : "#41d4e9"}
+                  strokeWidth="2"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
             );
           })}
           {cursor != null && cursor >= start && cursor <= end && (

@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.3.2.1 — 14/12/2026
+
+- Interpolação linear, logarítmica e monotônica, perfis rastreáveis, novos sinais passivos e calibração opcional ASA-003.
+- Comparação por MET, eventos, cobertura, tolerâncias, resíduos e alcance histórico. Massa antiga isolada da estatística.
+- [Auditoria ASA-006/007](entregas/Codex/physics-calibration-v0.3.2.1.md), protocolo operacional e proposta ASA-008. Sem alteração de autoridade manual.
+
 ## 0.3.2 — 13/12/2026
 
 - Propagação 3D offline por RK4, perfis atmosféricos, propulsão limitada, eventos, órbitas e sensibilidade determinística.

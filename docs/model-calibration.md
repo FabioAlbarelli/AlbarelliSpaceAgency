@@ -43,3 +43,11 @@ Aplicar o cenário da [proposta ASA-006](../missions/plans/ASA-006.md) à ASA-00
 | Massa após esgotamento (kg) | 2.817,5 | 2.817,5 | 0 |
 
 residuals(linhas, resultado, 21.7) interpola a previsão no MET observado sem deslocamento ajustado. Em 107 amostras anteriores ao corte, os erros quadráticos médios em raiz foram 68,75 m de ASL, 10,22 m/s de velocidade, 10,27 m/s de velocidade vertical, 2,77 kg, 2.908 N de empuxo e 10.815 Pa de pressão dinâmica. O viés de q foi −5.685 Pa. Comparar com um perfil de 41 níveis antes de atribuir a diferença exclusivamente ao arrasto. A previsão independente só poderá ser avaliada depois de outro voo.
+
+## Revisão 0.3.2.1
+
+Manter os parâmetros históricos de cada previsão. O bloco inputs.calibration registra versão, CdA inicial em m², estágio, método, origem, número de níveis e contexto térmico. Cenário mantém Cd, área e área seguinte. O CdA de 0,445 m² continua uma hipótese específica do Explorer IIb Rev. 01. As medianas inferidas em janelas propulsadas de aproximadamente 1 s variam de 0,364 na ASA-003 a 0,493 na ASA-007. O método integra empuxo vertical menos gravidade e compara com Δv vertical, dividindo pelo impulso de q projetado por unidade de área e massa. Sensível a ruído, direção, rotação e sincronismo. Sem séries independentes de Mach e incidência, não justificar tabela por regime. Excluir separação e paraquedas.
+
+Calibração inicial ASA-002/003. Opção asa003 restrita à malha de referência de Kerbin. Na subida do estágio 2 da sessão 30928dd5, exigir continuidade, velocidade superior a 100 m/s, pressão e componente vertical positivas. Medianas em faixas de 500 m com pelo menos duas leituras de altura, pressão estática e 2q/v². As 34 medianas entre 359 e 17.202 m complementam os nós originais. Reamostragem logarítmica a cada 1.750 m. Acima de 17.500 m não há informação adicional. A hipótese de ar solidário limita validade. Não usar em ambientes modificados.
+
+ASA-007 é prospectiva só para 116f1435. A investigação posterior é retrospectiva, inclusive a seleção de alternativas com base nos erros. Não substituir o padrão. A ASA-008 deverá ser independente. Ver [resultados e regressões](../entregas/Codex/physics-calibration-v0.3.2.1.md).

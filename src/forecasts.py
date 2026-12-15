@@ -16,9 +16,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .dynamics import World, Craft, Scenario, validate
 from .predictor import VERSION
+from .comparison import compare
+from .calibration import reconstructed
+from .library import series
 
 
 class Request(BaseModel):
+    interpolation: Literal["log","linear","monotone"] = "log"
+    calibration: Literal["inspection","asa003"] = "inspection"
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     profile: str
     body: str
@@ -58,7 +63,7 @@ def required(data,key):
     return value
 
 
-def freeze(record, req):
+def freeze(record, req, data=None):
     planet = record["catalog"][req.body]
     body = planet["physical"]
     air = required(body,"has_atmosphere")
@@ -79,7 +84,12 @@ def freeze(record, req):
     rotation = val(body,"angular_velocity")
     omega = -rotation[1] if rotation and rotation[1] is not None else required(body,"rotational_speed")
     world = World(req.body,required(body,"equatorial_radius"),required(body,"gravitational_parameter"),
-                  omega,top,tuple(profile))
+                  omega,top,tuple(profile),req.interpolation)
+    source = dict(source="inspection",id=req.profile)
+    if req.calibration=="asa003":
+        profile,source = reconstructed(data,world)
+        world = World(world.name,world.radius,world.mu,omega,top,profile,req.interpolation)
+        warnings.append("Retrospectivo · densidade inferida por q e velocidade da ASA-003 abaixo de 17,5 km. Acima, perfil reamostrado.")
     v = record["vehicle"]
     summary = v["summary"]
     motors = [i for i in v["components"] if i["engine"]]
@@ -104,9 +114,9 @@ def freeze(record, req):
         if stock > mass-dry+.01 or val(motor,"has_fuel") is False:
             raise ValueError("Verifique as massas e a disponibilidade de combustível")
         config.update(dry=dry,stock=stock,other_mass=mass-dry-stock,modulation=kind)
-        source = record["catalog"][record["context"]["body"]]
-        ref = next((val(p,"pressure_at") for p in source["profile"] if val(p,"altitude")==0),None)
-        if (ref is None or ref <= 0) and val(source["physical"],"has_atmosphere"):
+        home = record["catalog"][record["context"]["body"]]
+        ref = next((val(p,"pressure_at") for p in home["profile"] if val(p,"altitude")==0),None)
+        if (ref is None or ref <= 0) and val(home["physical"],"has_atmosphere"):
             raise ValueError("Pressão de referência ausente")
         if air and not ref:
             raise ValueError("Motor sem referência atmosférica")
@@ -132,7 +142,7 @@ def freeze(record, req):
         raise ValueError("Declare a massa descartada na separação")
     if req.step>1 and req.mode!="orbit":
         raise ValueError("Use passo de até 1 s em voo propulsado")
-    values = req.model_dump(exclude={"profile","body","accessible","circular"})
+    values = req.model_dump(exclude={"profile","body","accessible","circular","calibration","interpolation"})
     if req.circular:
         if req.mode != "orbit" or req.vertical:
             raise ValueError("Órbita circular exige cenário orbital e velocidade radial zero")
@@ -144,6 +154,10 @@ def freeze(record, req):
     if req.duration/req.step>10000:
         raise ValueError("Reduza a duração ou aumente o passo")
     return dict(world=asdict(world),craft=asdict(craft),scenario=asdict(scenario),
+                calibration=dict(version=VERSION,cd_area=req.cd*req.area,stage=craft.stage,
+                                 levels=len(profile),method=req.interpolation,
+                                 temperatures=[val(p,"temperature_at") for p in planet["profile"]],
+                                 measured_grid=[val(p,"altitude") for p in planet["profile"]],**source),
                 assumptions=list(dict.fromkeys(warnings)),configuration=config,
                 origin=dict(record["context"],inspection_utc=record["utc"]),request=req.model_dump())
 
@@ -182,7 +196,11 @@ def save(folder,config,result):
     tmp = folder/(uid+".tmp")
     try:
         tmp.write_text(json.dumps(data,allow_nan=False,ensure_ascii=False),encoding="utf8")
-        tmp.replace(folder/(uid+".json"))
+        target = folder/(uid+".json")
+        if sys.platform=="win32":
+            tmp.rename(target)  # Windows refuses an existing destination.
+        else:
+            target.hardlink_to(tmp)
     finally:
         tmp.unlink(missing_ok=True)
     return data
@@ -196,7 +214,7 @@ def routes(app,data):
     def index():
         profiles = [dict(id=k,utc=i["utc"],context=i["context"],bodies=list(i["catalog"]))
                     for k,i in documents(data/"inspections")]
-        runs = [dict(id=k,created=i["created"],body=i["inputs"]["world"]["name"],
+        runs = [dict(id=k,version=i["version"],created=i["created"],body=i["inputs"]["world"]["name"],
                      mode=i["inputs"]["scenario"]["mode"],vessel=i["inputs"]["origin"]["vessel"])
                 for k,i in documents(folder)]
         return dict(profiles=profiles,runs=sorted(runs,key=lambda r:r["created"],reverse=True))
@@ -208,6 +226,17 @@ def routes(app,data):
             raise HTTPException(404)
         return json.loads(path.read_text(encoding="utf8"))
 
+    @app.get("/api/forecasts/{uid}/compare/{flight}")
+    def comparison(uid: str, flight: str, start: float=0, end: float | None=None):
+        run = retrieve(uid)
+        record = series(data)[0].get(flight)
+        if not record:
+            raise HTTPException(404,"Histórico ausente")
+        try:
+            return compare(run,record[1],start,end)
+        except ValueError as exc:
+            raise HTTPException(422,str(exc)) from exc
+
     @app.post("/api/forecasts")
     def create(req: Request):
         if not gate.acquire(False):
@@ -216,7 +245,7 @@ def routes(app,data):
             record = next((v for k,v in documents(data/"inspections") if k==req.profile),None)
             if not record or req.body not in record["catalog"]:
                 raise HTTPException(404,"Perfil ou corpo ausente")
-            config = freeze(record,req)
+            config = freeze(record,req,data)
             result = run_worker(config)
             return save(folder,config,result)
         except (ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as exc:

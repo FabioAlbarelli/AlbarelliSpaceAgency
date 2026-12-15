@@ -3,7 +3,7 @@ from dataclasses import replace
 from math import radians, hypot, isfinite
 from .dynamics import advance, evaluate, initial, orbital, power_at, validate
 
-VERSION = "0.3.2"
+VERSION = "0.3.2.1"
 PEAKS = {"mean_altitude":"Máxima ASL", "speed":"Velocidade máxima",
          "acceleration":"Aceleração máxima", "dynamic_pressure":"Pressão dinâmica máxima"}
 

@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { ChartSpline } from "lucide-react";
-import { api, Entry, Flight, Row, fmt } from "./model";
+import { api, Entry, Row, fmt } from "./model";
 import { Plot } from "./instruments";
 import "./simulation.css";
+import { Analysis, Match } from "./comparison";
 
 type Series = Record<string, number | null>;
 type Index = {
@@ -14,6 +15,7 @@ type Index = {
   }[];
   runs: {
     id: string;
+    version: string;
     created: string;
     mode: string;
     body: string;
@@ -106,11 +108,34 @@ function Results({
 }: {
   run: Run;
   other: Run | null;
-  hist: Flight | null;
+  hist: string | null;
 }) {
   const r = run.result,
     o = r.orbit;
-  const overlay = other?.result.rows ?? hist?.rows;
+  const [m, show] = useState<Match | null>(null),
+    [query, apply] = useState(""),
+    [problem, warn] = useState("");
+  useEffect(() => {
+    if (!hist) return;
+    let active = true;
+    show(null);
+    warn("");
+    api<Match>("forecasts/" + run.id + "/compare/" + hist + "?" + query)
+      .then((x) => {
+        if (active) show(x);
+      })
+      .catch((e) => {
+        if (active) warn(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [hist, run.id, query]);
+  const overlay = other?.result.rows ?? m?.history;
+  const nominal = m
+    ? r.rows.filter((x) => Number(x.met) >= m.start && Number(x.met) <= m.end)
+    : r.rows;
+  const groups = overlay ? [nominal, overlay] : [nominal];
   return (
     <>
       <section className="intel">
@@ -227,15 +252,69 @@ function Results({
         </details>
       </section>
       <p>
-        <span className="cyan">A · previsão</span>{" "}
+        <span className="cyan">
+          A · previsão v{run.version} ·{" "}
+          {String(run.inputs.request.interpolation ?? "log")} ·{" "}
+          {String(run.inputs.request.calibration ?? "inspection")}
+        </span>{" "}
         {overlay && (
           <span className="warn">
             {" "}
-            / B · {other ? "previsão salva" : "voo histórico"}{" "}
+            / B ·{" "}
+            {other
+              ? "previsão salva v" + other.version + " · " + other.id
+              : "voo histórico"}{" "}
           </span>
         )}
         · tempo desde início em segundos, histórico por MET
       </p>
+      {hist && (
+        <form
+          className="params"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const q = new URLSearchParams();
+            new FormData(e.currentTarget).forEach((v, k) => {
+              if (v) q.set(k, String(v));
+            });
+            apply(q.toString());
+          }}
+        >
+          <label>
+            MET inicial (s)
+            <input
+              type="number"
+              name="start"
+              step="any"
+              min="0"
+              defaultValue="0"
+            />
+          </label>
+          <label>
+            MET final (s)
+            <input
+              type="number"
+              name="end"
+              step="any"
+              min="0"
+              placeholder="Fim da previsão"
+            />
+          </label>
+          <button>Aplicar intervalo</button>
+        </form>
+      )}
+      {problem && <p className="warn">{problem}</p>}
+      {hist && !m && !problem && <p>Consultando histórico…</p>}
+      {m && (
+        <>
+          <Analysis m={m} />
+          {!m.history.some((x) => x.distance != null) && (
+            <p className="warn">
+              Alcance histórico indisponível · coordenadas insuficientes
+            </p>
+          )}
+        </>
+      )}
       <div className="charts">
         {[
           "mean_altitude",
@@ -248,15 +327,17 @@ function Results({
         ].map((k) => (
           <Plot
             key={k}
-            groups={overlay ? [r.rows, overlay] : [r.rows]}
+            groups={groups}
+            markers={m?.events}
+            boundary={m?.boundary}
             k={k}
             simulated={other ? 2 : 1}
           />
         ))}
         <Plot
           horizontal
-          groups={other ? [r.rows, other.result.rows] : [r.rows]}
-          simulated={2}
+          groups={groups}
+          simulated={other ? 2 : 1}
           k="mean_altitude"
         />
       </div>
@@ -269,7 +350,7 @@ export function Simulation({ flights }: { flights: Entry[] }) {
     [mode, choose] = useState("vertical");
   const [run, select] = useState<Run | null>(null),
     [other, compare] = useState<Run | null>(null),
-    [hist, history] = useState<Flight | null>(null);
+    [hist, history] = useState<string | null>(null);
   const [error, fail] = useState(""),
     [busy, wait] = useState(false);
   const profile = index.profiles.find((p) => p.id === id) ?? index.profiles[0];
@@ -281,7 +362,8 @@ export function Simulation({ flights }: { flights: Entry[] }) {
   }, []);
   const options = index.runs.map((x) => (
     <option key={x.id} value={x.id}>
-      {x.created.slice(0, 19)} UTC · {x.vessel} · {x.body} · {modes[x.mode]}
+      {x.created.slice(0, 19)} UTC · {x.vessel} · {x.body} · {modes[x.mode]} · v
+      {x.version}
     </option>
   ));
   return (
@@ -305,7 +387,10 @@ export function Simulation({ flights }: { flights: Entry[] }) {
                 mode,
               };
               for (const [k, v] of new FormData(e.currentTarget).entries())
-                if (v !== "") args[k] = k === "body" ? String(v) : Number(v);
+                if (v !== "")
+                  args[k] = ["body", "interpolation", "calibration"].includes(k)
+                    ? String(v)
+                    : Number(v);
               wait(true);
               fail("");
               try {
@@ -343,6 +428,24 @@ export function Simulation({ flights }: { flights: Entry[] }) {
               </select>
             </label>
             <label>
+              Interpolação
+              <select name="interpolation">
+                <option value="log">Logarítmica</option>
+                <option value="linear">Linear</option>
+                <option value="monotone">Monotônica</option>
+              </select>
+            </label>
+            <label>
+              Atmosfera
+              <select name="calibration">
+                <option value="inspection">Inspeção selecionada</option>
+                <option value="asa003">
+                  Experimental · ASA-003 + Kerbin (5 níveis)
+                </option>
+              </select>
+            </label>
+            <label>
+              {" "}
               Cenário
               <select value={mode} onChange={(e) => choose(e.target.value)}>
                 {Object.entries(modes).map(([k, v]) => (
@@ -461,8 +564,7 @@ export function Simulation({ flights }: { flights: Entry[] }) {
                 compare(null);
                 history(null);
                 try {
-                  if (key.startsWith("csv:"))
-                    history(await api<Flight>("flights/" + key.slice(4)));
+                  if (key.startsWith("csv:")) history(key.slice(4));
                   else if (key) compare(await api<Run>("forecasts/" + key));
                 } catch {
                   fail("Comparação indisponível");
@@ -487,7 +589,9 @@ export function Simulation({ flights }: { flights: Entry[] }) {
           </p>
         )}
       </section>
-      {run && <Results run={run} other={other} hist={hist} />}
+      {run && (
+        <Results key={run.id + hist} run={run} other={other} hist={hist} />
+      )}
     </div>
   );
 }

@@ -24,3 +24,7 @@ Distinguir conectividade, atividade do produtor, persistência e idade de cada l
 
 - 13/12/2026 — Congelar entradas, origem, versão e integração antes do experimento. Separar reconstrução com observações, calibração, verificação independente e previsão prospectiva. Comparar refinamento de passo com soluções analíticas e medir resíduos físicos separadamente.
 - Materializar iteradores de passagem única antes de calcular resíduos em múltiplos canais. Testar recuperação sem o arquivo de origem. Nos gráficos, selecionar a curva SVG e não os ícones do cabeçalho. Isolar cálculos intensivos do interpretador usado pelo coletor.
+
+## 0.3.2.1
+
+Congelar fonte, versão, unidades e parâmetros antes do ensaio. Segmentar antes de extrair máximos e resíduos. Testar colisão de nomes, reprodução de legado, lacunas, mudança de configuração, regressões simultâneas e telas estreitas. Diferenciar dados sintéticos, reconstruções e validação prospectiva. Separar intenção, autorização, comando, observação e resultado.

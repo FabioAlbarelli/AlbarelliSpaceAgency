@@ -27,3 +27,7 @@ Posição informada pela coordenação no jogo em 13/12/2026, independente dos g
 [0.3.1](../entregas/Codex/intelligence-foundation-v0.3.1.md) inicia a arquitetura orientada a missões com inspeção passiva. KSP pausado, UT 3.423,809 s, 17 corpos e 15 peças. Dois registros locais na ficha da missão. Sem controle automático. A dinâmica e a previsão permanecem futuras.
 
 13/12/2026 — [0.3.2](../entregas/Codex/flight-dynamics-v0.3.2.md). A inspeção ASA-005 479fcc9c2de649acb2d0b3eef6965507 da 0.3.1 identificou 40 kg de MonoPropellant na cápsula do Explorer IIb Rev. 01. A [ASA-006](../missions/plans/ASA-006.md) não voou. Previsão congelada a98a2de1c7e64c8ca73efeeb465b23c0 com RK4, 35,5 km ASL e faixa exploratória de 31,6 a 40,1 km. Nenhuma atuação nova. A seleção de trajetórias permanece futura.
+
+## 14/12/2026 · 0.3.2.1
+
+Explorer IIb Rev. 01. ASA-006 teste relatado, sessão 2d97d1d4 só em solo. ASA-007 sessão 687d7a87, previsão original 116f1435 v0.3.2 preservada. Pico 37.836,593 m antes da separação. Tripulação recuperada segundo o comandante. Max Q subestimado em 24,40%. [Evidências](../entregas/Codex/physics-calibration-v0.3.2.1.md). Sem confirmação nova dos contratos. ASA-008 proposta a 80%.

@@ -47,3 +47,11 @@ O ponto de referência usa pressão ASL do perfil de origem para inspeção a at
 ## Integração
 
 Runge–Kutta clássico de quarta ordem com passo limitado pelos eventos de potência, esgotamento, descarte e fim. A vazão constante no trecho permite dividir o passo na massa exata. À esquerda de uma descontinuidade preserva-se a força anterior. A interseção com a esfera é refinada por 32 bisseções. Perda de sinal da velocidade radial positiva identifica o apogeu por interpolação. A altura máxima usa a malha amostrada. Cruzamentos da atmosfera são interpolados. Picos rápidos podem passar entre amostras. A confirmação numérica compara passo base e metade dele. Consulte [validação](simulation-validation.md).
+
+## Atmosfera 0.3.2.1
+
+World aceita interpolation. A inspeção detalhada usa H/40 entre zero e o teto H do corpo, com nível adicional se a altitude pedida estiver fora da malha. Congelamos alturas, densidades posicionais (alternativa por altitude marcada), pressões, temperaturas disponíveis na malha consultada, local e UT da inspeção. Temperatura contextual não entra novamente na densidade. Perfil local e estático, sem evolução térmica ou vento. Para modificação planetária medir de novo. Vácuo acima do teto ou sem atmosfera.
+
+Para fração f entre nós, linear pondera y por 1−f e f. Log pondera ln(y) e exponencia, com transição linear quando há zero. Monotônica usa Hermite cúbica com inclinações harmônicas ponderadas pelos intervalos, nulas em troca de sinal e extremos limitados. O valor fica entre os nós. Perfis negativos ou desordenados são inválidos. Arquivos antigos usam log por omissão.
+
+q em Pa = ρ em kg/m³ vezes |v inercial − ω × r|² / 2. A coleta adiciona Flight.atmosphere_density, true_air_speed, mach, angle_of_attack e static_air_temperature (kg/m³, m/s, adimensional, graus e K). Confrontar no próximo voo com Flight.dynamic_pressure e speed no referencial solidário ao corpo. Streams independentes podem ter idades diferentes.

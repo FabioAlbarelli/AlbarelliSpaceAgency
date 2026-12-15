@@ -48,3 +48,28 @@
 .sim .intel-grid small.warn {
   margin-top: 4px;
 }
+.match {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scrollmatch {
+  overflow: auto;
+  max-width: 100%;
+}
+.match table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.match td,
+.match th {
+  text-align: right;
+  padding: 8px;
+  border-bottom: 1px solid #23384e;
+}
+.match :is(td, th):first-child {
+  text-align: left;
+}
+.match input {
+  width: 74px;
+}

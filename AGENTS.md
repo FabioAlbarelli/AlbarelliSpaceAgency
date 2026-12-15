@@ -13,3 +13,7 @@ Antes de orientar a montagem de qualquer novo foguete, aeronave, satélite ou ve
 ## Inteligência de missões
 
 A partir da 0.3.1 preserve o [modelo modular](docs/architecture/mission-intelligence.md), as [convenções SI e de referenciais](docs/architecture/reference-frames.md) e o esquema histórico de inspeções. Mantenha as consultas passivas fora do caminho crítico de gravação. Preserve a pilotagem manual da 0.3.0 e a autoridade exclusiva do backend. Não conceda atuação por inspeção, histórico ou previsão. Diferencie relatos, observações, cálculos, estimativas e lacunas. A evolução do roadmap exige incrementos autorizados e verificáveis.
+
+## Operações com o jogador
+
+É obrigatório seguir o [protocolo ASA](docs/operations/standard-operating-procedures.md) em cada instrução operacional. Inclua identificador, ambiente, pré-condições, sequência ordenada, resultado esperado, parada e contingência. Explicite cada transição de ambiente. Confirme pré-condições e autorização antes de ações irreversíveis. Durante fases críticas comunique apenas o bloco curto em curso. Distinga pausa, ignição, separação e recuperação, assim como intenção, comando enviado, observação e resultado confirmado. Nunca presuma execução nem converta estimativas em confirmações. Priorize a tripulação.

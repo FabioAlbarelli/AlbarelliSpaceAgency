@@ -1,7 +1,7 @@
 """Offline KSP point mass model. SI, inertial X/Y/Z aligned at t=0."""
-from bisect import bisect_right
+from .atmosphere import interpolate
 from dataclasses import dataclass
-from math import (acos, asin, atan2, cos, sin, hypot, sqrt, log, exp, isfinite,
+from math import (acos, asin, atan2, cos, sin, hypot, sqrt, isfinite,
                   pi, sumprod, remainder)
 
 from .physics import G0
@@ -15,6 +15,12 @@ class World:
     omega: float
     top: float = 0
     profile: tuple = ()  # (ASL, density, pressure), ascending
+    interpolation: str = "log"
+
+    def __post_init__(self):
+        object.__setattr__(self,"profile",tuple(tuple(point) for point in self.profile))
+        if self.interpolation not in ("linear","log","monotone"):
+            raise ValueError("Interpolação desconhecida")
 
 
 @dataclass(frozen=True)
@@ -87,15 +93,7 @@ def validate(w, c, s):
 def air(w, altitude):
     if altitude >= w.top or not w.top:
         return 0., 0.
-    h = max(0., altitude)
-    i = bisect_right(w.profile, h, key=lambda level: level[0])
-    a,b = w.profile[i-1:i+1]
-    f = (h-a[0])/(b[0]-a[0])
-    def blend(x,y):
-        if min(x,y) > 0:
-            return exp(log(x)*(1-f)+log(y)*f)
-        return (1-f)*x+f*y
-    return blend(a[1], b[1]), blend(a[2], b[2])
+    return interpolate(w.profile,max(0.,altitude),w.interpolation)
 
 
 def clip(x):
