@@ -28,3 +28,7 @@ Distinguir conectividade, atividade do produtor, persistência e idade de cada l
 ## 0.3.2.1
 
 Congelar fonte, versão, unidades e parâmetros antes do ensaio. Segmentar antes de extrair máximos e resíduos. Testar colisão de nomes, reprodução de legado, lacunas, mudança de configuração, regressões simultâneas e telas estreitas. Diferenciar dados sintéticos, reconstruções e validação prospectiva. Separar intenção, autorização, comando, observação e resultado.
+
+## 0.3.3
+
+Associar rótulos corrigidos por identificador imutável, origem e hash. Conservar exceções e decisões mesmo após reversão. Separar plano, autorização, execução e confirmação. Medir antecedência em relação ao evento observado. Distinguir ausência de alteração, perda de transporte e leitura vencida. Invalidar resultados assíncronos por vínculo e idade. Testar casos degradados, identificações divergentes e reinício do relógio. Em testes locais no Windows, manter servidor e navegador no mesmo contexto de rede.

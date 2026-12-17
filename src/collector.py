@@ -8,6 +8,8 @@ from threading import Event, Lock, Thread
 import time
 
 from . import asa
+from .safety import SafetyManager, assess
+from .safety_reader import Reader
 from .actuation import KspActuator, inventory
 
 
@@ -46,6 +48,8 @@ class Collector:
         self.sequence = 0
         self.events = deque(maxlen=100)
         self.worker = None
+        self.reader = Reader()
+        self.safety = SafetyManager()
 
     def transition(self, phase, detail):
         if self.phase != phase or self.status != detail:
@@ -60,6 +64,7 @@ class Collector:
 
     def publish(self, msg):
         if isinstance(msg, asa.Link):
+            self.reader.bind(msg)
             if self.pilot:
                 self.pilot.disconnect("Atualizando vínculo e inventário")
                 info = inventory(msg.vessel)
@@ -68,6 +73,8 @@ class Collector:
             if self.inspections:
                 self.inspections.bind(msg)
             return
+        if isinstance(msg, str) or isinstance(msg, asa.Signal) and msg.phase not in ("paused", "waiting"):
+            self.reader.bind(None)
         if self.inspections and isinstance(msg, (asa.Signal, str)):
             if isinstance(msg, str) or msg.phase not in ("paused", "waiting"):
                 self.inspections.bind(None)
@@ -96,6 +103,8 @@ class Collector:
             self.transition("recording", "Gravação ativa")
             self.latest = {k: "NaN" if isinstance(v, float) and not math.isfinite(v) else v
                            for k, v in msg.items()}
+            if self.safety.observe(self.latest):
+                self.events.append("Regressão temporal · possível reversão")
             self.timestamp = now
             if msg.get("events") or msg.get("missing"):
                 missing = " | ausentes " + msg["missing"] if msg.get("missing") else ""
@@ -106,10 +115,15 @@ class Collector:
             now = time.monotonic()
             self.check_delay(now)
             age = None if self.timestamp is None else round(now-self.timestamp, 1)
-            return dict(seq=self.sequence, running=self.running, status=self.status,
+            separated = self.safety.separated
+            result = dict(seq=self.sequence, running=self.running, status=self.status,
                         phase=self.phase, age=age, selection=self.selection,
                         row=self.latest, events=list(self.events),
                         recording=self.running and self.phase == "recording")
+
+        row = result["row"] or {}
+        result["safety"] = assess(row, self.reader.snapshot(row), separated, result["phase"])
+        return result
 
     def start(self, mission, revision):
         with self.lock:

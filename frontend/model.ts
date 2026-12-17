@@ -8,6 +8,7 @@ export type Catalog = {
   errors: string[];
 };
 export type Live = {
+  safety?: import("./safety").Report;
   seq: number;
   phase?: string;
   age?: number | null;

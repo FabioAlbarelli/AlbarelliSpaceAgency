@@ -17,3 +17,7 @@ Aplica-se ao jogador, à coordenação e futuramente ao Mission Executive e ao S
 ## Requisitos futuros
 
 Antes de enviar comandos próprios, conferir plano autorizado, fase, próximo estágio e peças afetadas, pré-condições de separação, motor, propelente, altitude, velocidade, q, limites térmicos, paraquedas, trajetória recuperável e integridade e idade das comunicações. Bloquear na camada ASA solicitações incompatíveis ou sem evidência suficiente. Registrar a decisão e conferir o efeito antes de avançar. Não supor interceptação do teclado físico. A autoridade manual permanece com o comandante. Nenhum supervisor ou bloqueio foi instalado nesta versão.
+
+## Parecer de segurança da 0.3.3
+
+Toda nave ou avião requer nome e descrição. Nenhum lançamento autorizado sem plano de recuperação. Sobrevivência da tripulação precede ciência, metas e contratos. Identificar ambiente e foco em cada instrução. Separar planejamento, autorização, execução e confirmação. Uma intenção ou um envio não comprova efeito. Registrar exceções, acidentes e decisões mesmo após reversão. Incorporar as lições ao projeto e à missão seguintes. O checklist consultivo não concede autoridade, não bloqueia entradas manuais e não substitui confirmação do comandante.

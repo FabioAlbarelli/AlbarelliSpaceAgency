@@ -1,6 +1,12 @@
-# ASA Flight Control 0.3.2.1 — Physics Calibration & Operational Reliability
+# ASA Flight Control 0.3.3 — Flight Safety & Recovery
 
 Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
+
+## Segurança e recuperação
+
+A seção **Voo** acompanha a coleta ao vivo. O parecer pré-voo exige verificações automáticas e confirmação local dos planos. Ausência de evidência essencial mantém NO GO. O sistema permanece consultivo e preserva a autoridade manual. Estimativas de impacto, reserva e velocidade vertical de contato dependem da configuração observada. A legenda Safe vem do KSP quando disponível.
+
+[Modelo, limites e checklist](docs/flight-safety.md) · [ASA-009](missions/ASA-009.md) · [ASA-010](missions/ASA-010.md) · [Preparação ASA-011](missions/plans/ASA-011.md).
 
 ## Operação
 
@@ -12,13 +18,13 @@ Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 
 
 **Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. O comandante confirmou potência, pitch, yaw, roll, SAS e RCS na ASA-005. Estágio e transferência efetiva ainda aguardam validação.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/physics-calibration-v0.3.2.1.md).
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/flight-safety-recovery-v0.3.3.md).
 
 ## Engenharia e inteligência de missão
 
 **O comandante define o objetivo. O sistema planeja, avalia, pilota, protege e executa. A telemetria valida.** Essa é a [direção estratégica](docs/architecture/mission-intelligence.md). A etapa atual permite prever trajetórias offline, sem atuação.
 
-Em **Engenharia → Simulação**, selecione uma inspeção local, o corpo e o cenário. Revise as hipóteses antes de calcular. Recupere previsões em A e escolha outra previsão ou voo histórico em B. O histórico da [ASA-006](missions/ASA-006.md) cobre apenas a plataforma. Para reproduzir a [ASA-007](missions/ASA-007.md), selecione A de 14/12 às 21:48:49 UTC e B com sessão 687d7a87, se disponíveis localmente. Ajuste o intervalo MET e os limites experimentais. Use uma inspeção detalhada para o perfil de 41 níveis. A reconstrução ASA-003 é experimental e piorou a previsão de apogeu. Siga o [protocolo operacional](docs/operations/standard-operating-procedures.md). Consulte [dinâmica](docs/flight-dynamics.md), [preditor](docs/trajectory-predictor.md), [calibração](docs/model-calibration.md) e [validação](docs/simulation-validation.md).
+Em **Engenharia → Simulação**, selecione uma inspeção local, o corpo e o cenário. Revise as hipóteses antes de calcular. Recupere previsões em A e escolha outra previsão ou voo histórico em B. O histórico da [ASA-006](missions/ASA-006.md) cobre apenas a plataforma. Para reproduzir a [ASA-008](missions/ASA-008.md) (rótulo original ASA-007), selecione A de 14/12 às 21:48:49 UTC e B com sessão 687d7a87, se disponíveis localmente. Ajuste o intervalo MET e os limites experimentais. Use uma inspeção detalhada para o perfil de 41 níveis. A reconstrução ASA-003 é experimental e piorou a previsão de apogeu. Siga o [protocolo operacional](docs/operations/standard-operating-procedures.md). Consulte [dinâmica](docs/flight-dynamics.md), [preditor](docs/trajectory-predictor.md), [calibração](docs/model-calibration.md) e [validação](docs/simulation-validation.md).
 
 Abra **Engenharia** para consultar a última inspeção, inclusive offline. Uma coleta web inicia o reconhecimento automático. Para obter um novo perfil, informe altitude ASL, latitude e longitude e clique em **Inspecionar**. Confira UTC, UT e a identificação da configuração antes de comparar os resultados. A inspeção não envia comandos de voo. Consulte [planetas](docs/planetary-intelligence.md), [veículos e persistência](docs/vehicle-intelligence.md) e [referenciais](docs/architecture/reference-frames.md).
 

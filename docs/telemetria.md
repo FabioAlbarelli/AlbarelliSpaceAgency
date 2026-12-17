@@ -52,3 +52,5 @@ A leitura direta ocorre em nova amostra após pelo menos 250 ms. Troca de víncu
 ## Extensão 0.3.1
 
 O CSV conserva as colunas da 0.3.0. stale identifica tempo sem novo callback por campo. Um valor constante também pode ficar sem callback. A interface separa esse aviso da falta de novas linhas. O evento de diagnóstico agora explicita o intervalo de dois segundos do callback. Consulte [ASA-005](../missions/ASA-005.md) para as medições e [inspeções](vehicle-intelligence.md) para o esquema independente de Engenharia.
+
+Na 0.3.3 a coluna stale permanece para auditoria. A ausência de callback individual deixou de gerar eventos repetitivos. Regressão de UT ou MET encerra o segmento e sinaliza possível reversão. A próxima gravação recebe novo UUID. Ver [qualidade e estados](flight-safety.md).

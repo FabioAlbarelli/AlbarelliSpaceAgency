@@ -1,0 +1,25 @@
+.safety {
+  background: #0c1a2c;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--cyan);
+  border-radius: 8px;
+  padding: 12px 17px;
+  margin: 12px 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.safety.muted { color: var(--dim); border-left-color: var(--dim) }
+.safety[data-level="WARNING"], .safety[data-level="CAUTION"] { border-color: #ffbd61 }
+.safety[data-level="CRITICAL"] { border-color: #ff726c; background: #351923 }
+.safety[data-level="CRITICAL"] strong { color: #ffaaa4 }
+.safeHead, .reserve, .requirements { display:flex; flex-wrap:wrap; gap:4px 20px; align-items:center }
+.safeHead strong { color:var(--cyan); font-size:17px }
+.safeHead span { margin-right:auto }
+.reserve { margin:6px 0; color:var(--dim) }
+.reserve b { display:block; color:#eef7ff; font-size:18px }
+.reserve span:first-child b { font-size:24px; color:var(--cyan) }
+.safety summary, .safety label { cursor:pointer }
+.safety summary { color:var(--cyan) }
+.safety [role="status"] { font-weight:600 }
+.safety input[type="checkbox"] { display:inline-block; margin:0 5px 0 0; width:auto; accent-color:var(--cyan) }

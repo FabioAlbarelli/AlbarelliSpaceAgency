@@ -121,6 +121,10 @@ def create_app(root=asa.ROOT, token=None, shutdown=None):
         for uid, (path, rows) in groups.items():
             row = rows[0]
             label = f"{row['mission']} · {row['vessel']} {row.get('revision','')}"
+            correspondence = {"687d7a87ead3431f80d8239d09f29efd": "ASA-008",
+                              "fd182f6a5d294a4fb55b2c4e162d58bb": "ASA-010"}
+            if row["session"] in correspondence:
+                label += " · corresponde a " + correspondence[row["session"]]
             label += " · agrupado" if "-grupo-" in path.name else " · "+row["session"][:8]
             series.append(dict(id=uid, name=label, count=len(rows), mission=row["mission"],
                                airborne=any(r.get("situation") == "flying" for r in rows)))

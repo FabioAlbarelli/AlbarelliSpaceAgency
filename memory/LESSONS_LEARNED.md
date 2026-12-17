@@ -29,3 +29,7 @@ ASA-003 — 1.088 amostras da sessão principal perto da vertical. Heading e rol
 ## ASA-007
 
 Espaço avança estágio. Confirmar foco e pausa, conferir Mk16 separadamente e encerrar coleta antes de recuperar quando seguro. O CSV pode terminar íntegro sem comprovar recuperação. Massa constante pode ser marcada antiga. A densidade equivalente depende da velocidade do ar. Comparar apenas até o primeiro desvio de configuração. Confirmar perfil detalhado no jogo.
+
+## 0.3.3 · ASA-009 e ASA-010
+
+O incidente de Espaço acima pertence à ASA-008 guiada conforme retificação. No Explorer IIb Rev. 01, esperar velocidade abaixo de 200 m/s isoladamente foi um erro. A 353,8 m AGL ainda havia 200,61 m/s. Na repetição, Safe visual após separação, armamento antecipado e ajuste de 2.000 m AGL antecederam o pouso. O estado deployed apareceu com vertical de −146,29 m/s. Armamento, inflação, estabilização, pouso e recuperação são evidências distintas. Não generalizar ajustes do Mk16. Reversão preserva a campanha sem apagar o acidente.

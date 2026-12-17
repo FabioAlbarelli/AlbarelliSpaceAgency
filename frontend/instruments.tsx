@@ -40,7 +40,7 @@ export function Value({ row, k }: { row: Row; k: string }) {
         {label}{" "}
         {state === "delayed" && (
           <em title="Mais de 2 s sem callback. O valor pode estar constante ou o sensor pode ter parado.">
-            {row._inactive ? "Antigo · fluxo parado" : "Sem novo sinal >2 s"}
+            {row._inactive ? "Antigo · fluxo parado" : ["mass","current_stage","throttle","situation","thrust","available_thrust"].includes(k) || String(k).startsWith("resource_") ? "Possível constante" : "Sem renovação >2 s"}
           </em>
         )}
         {state === "suspect" && <em>Verificar</em>}

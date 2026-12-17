@@ -31,3 +31,7 @@ Posição informada pela coordenação no jogo em 13/12/2026, independente dos g
 ## 14/12/2026 · 0.3.2.1
 
 Explorer IIb Rev. 01. ASA-006 teste relatado, sessão 2d97d1d4 só em solo. ASA-007 sessão 687d7a87, previsão original 116f1435 v0.3.2 preservada. Pico 37.836,593 m antes da separação. Tripulação recuperada segundo o comandante. Max Q subestimado em 24,40%. [Evidências](../entregas/Codex/physics-calibration-v0.3.2.1.md). Sem confirmação nova dos contratos. ASA-008 proposta a 80%.
+
+## 17/12/2026 · 0.3.3
+
+Retificação do comandante. ASA-007 solo sem CSV atribuído. ASA-008 guiada (687d7a87, rótulo 007) teve acionamentos acidentais ao tentar pausar. ASA-009 b6e02640, acidente revertido com Jeb preservado e responsabilidade compartilhada. ASA-010 fd182f6a (rótulo 0010), Explorer IIb Rev. 01 recuperado, Jeb vivo, 165.644 fundos, 57,3 de ciência, reputação 31 segundo o comandante. [Auditoria](../entregas/Codex/flight-safety-recovery-v0.3.3.md). ASA-011 somente proposta. Nome, descrição e plano de recuperação obrigatórios. Tripulação antes de ciência e contratos. Aplicar o [protocolo](../docs/operations/standard-operating-procedures.md) e preservar cada exceção.

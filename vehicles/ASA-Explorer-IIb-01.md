@@ -16,3 +16,5 @@ A [ASA-004](../missions/ASA-004.md) reutilizou esta revisão segundo a sessão e
 Na [ASA-005](../missions/ASA-005.md) o reconhecimento passivo em solo identificou 15 peças, LV-T45 Swivel, uma roda de reação na cápsula, um desacoplador e um paraquedas. Nenhum escudo identificado pelos critérios de ablação. A inspeção não estabelece capacidade de retorno. Mesma revisão informada, sem alteração no editor.
 
 A [proposta ASA-006](../missions/plans/ASA-006.md) reutiliza esta revisão sem modificações. No inventário ASA-005, os 40 kg de monopropelente da cápsula são transportados e não alimentam o Swivel.
+
+Retificação de 17/12. A sessão guiada 687d7a87 corresponde à ASA-008. [ASA-009](../missions/ASA-009.md) e [ASA-010](../missions/ASA-010.md) mantiveram a Rev. 01 informada. Na repetição, Mk16 ajustado para 0,04 atm e 2.000 m AGL conforme relato. A mudança de ajuste operacional fica vinculada à missão. Sem nova revisão estrutural declarada.

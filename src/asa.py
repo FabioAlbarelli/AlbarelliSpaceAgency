@@ -21,7 +21,7 @@ if __package__:
 else:
     from actuation import AXES, SWITCHES
 
-VERSION = "0.3.2.1"
+VERSION = "0.3.3"
 ATTITUDE = ["pitch", "heading", "roll"]
 ROOT = Path(__file__).resolve().parents[1]
 HZ = 5
@@ -39,6 +39,7 @@ class Link(NamedTuple):
     vessel: object
     session: str
     metadata: dict | None = None
+    chutes: tuple | None = None
 
 
 class Signal(NamedTuple):
@@ -77,6 +78,7 @@ class Sensors:
         self.times = {}
         self.streams = []
         self.inventory = None
+        self.chutes = None
 
     def update(self, key, value):
         with self.lock:
@@ -123,9 +125,11 @@ class Sensors:
         for name in sorted(resources.names):
             self.inventory.watch("resource_" + name, resources.amount, name)
         try:
-            for i, chute in enumerate(vessel.parts.parachutes, 1):
+            self.chutes = tuple(vessel.parts.parachutes)
+            for i, chute in enumerate(self.chutes, 1):
                 self.inventory.watch(f"chute_{i}", getattr, chute, "state")
         except (RemoteError, AttributeError):
+            self.chutes = None
             self.inventory.update("chute_unknown", None)
         for i, engine in enumerate(vessel.parts.engines, 1):
             self.inventory.watch(f"engine_{i}", getattr, engine, "throttle")
@@ -190,7 +194,7 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
         chutes = {}
         if emit:
             emit(Signal("waiting", f"{identity[1]} · primeira amostra"))
-            emit(Link(conn, vessel, session, meta))
+            emit(Link(conn, vessel, session, meta, sensors.chutes))
         while stop is None or not stop.is_set():
             if time.monotonic() >= check:
                 if (conn.krpc.game_scene.name != "flight"
@@ -216,13 +220,15 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
             if not paused and ut is not None and ut != last_ut:
                 if (last_ut is not None and ut < last_ut) or (
                         data.get("met") is not None and data["met"] < previous.get("met", 0)):
+                    if emit:
+                        emit(Signal("regression", "Regressão UT/MET · possível reversão · nova sessão"))
                     return
                 current = data.get("current_stage")
                 if current is not None:
                     if stage is not None and current != stage:
                         sensors.refresh(vessel)
                         if emit:
-                            emit(Link(conn, vessel, session, dict(meta, current_stage=current)))
+                            emit(Link(conn, vessel, session, dict(meta, current_stage=current), sensors.chutes))
                         if "_delayed" in data:
                             data["_delayed"] = {k for k in data["_delayed"]
                                                 if not k.startswith(("engine_", "resource_", "chute_"))}
@@ -250,10 +256,7 @@ def record(conn, vessel, mission, directory, state=None, revision="", emit=None,
                           if k.startswith("chute_")}
                 row["parachutes"] = json.dumps(states)
                 changes = events(previous, row) + chute_events(chutes, states)
-                old_delayed = state.get("delayed", set())
-                if delayed - old_delayed:
-                    changes.append("sem novo callback há mais de 2 s · " + ", ".join(sorted(delayed-old_delayed)))
-                state["delayed"] = delayed
+                # Callback age remains in stale. Constant fields are not transport errors.
                 if resume:
                     changes.insert(0, "reconexão")
                     resume = False

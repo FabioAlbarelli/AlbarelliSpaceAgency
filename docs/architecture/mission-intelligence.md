@@ -32,3 +32,7 @@ Um objetivo contém tipo, alvo, astro, parâmetros SI, lista de condições mens
 Ordem de prioridade obrigatória. Preservar tripulação, proteger a integridade do veículo salvo descartes previstos, manter ou recuperar controle, cumprir objetivos e otimizar recursos. Avaliar aquecimento, pressão dinâmica, limites estruturais, aceleração, estabilidade, ângulo de ataque, combustível, autoridade, terreno, colisão, desvio da missão, falhas, separação e condições de abertura de paraquedas.
 
 A orientação na reentrada dependerá da normal protegida identificada na peça e do escoamento incidente no mesmo referencial. O eixo longitudinal é insuficiente. Uma contingência deve ser válida para a configuração e estar autorizada. Correções dentro do objetivo e mudanças estratégicas têm permissões distintas. Nenhum procedimento de emergência universal, dependência de LLM em tempo real ou execução autônoma nesta versão.
+
+## 0.3.3 · parecer consultivo
+
+O [Safety Manager e o Recovery Manager](../flight-safety.md) recebem amostras e dados passivos. O parecer sai no WebSocket de observação sem caminho para Authority. O supervisor com veto permanece futuro. Histórico, inspeção e previsão não concedem atuação.

@@ -22,9 +22,10 @@
 |---|---|---|
 | v0.3.0 | Atuação remota | Entregue, validação parcial |
 | v0.3.1 | Inteligência planetária e veicular | Entregue, inspecionada em pausa |
-| v0.3.2 | Motor de dinâmica de voo e previsão de trajetórias | Validado parcialmente pela [ASA-007](missions/ASA-007.md) |
-| v0.3.2.1 | Calibração física e procedimentos | Comparação histórica entregue. Validar perfil medido e carga em movimento na [ASA-008](missions/plans/ASA-008.md), sujeita a autorização |
-| v0.3.3 | Planejamento de contratos e missões personalizadas | Futuro |
+| v0.3.2 | Motor de dinâmica de voo e previsão de trajetórias | Validado parcialmente pela [ASA-008](missions/ASA-008.md), registrada como ASA-007 |
+| v0.3.2.1 | Calibração física e procedimentos | Comparação histórica entregue. Validar perfil medido e carga em movimento em futuro ensaio autorizado |
+| v0.3.3 | [Segurança e recuperação](docs/flight-safety.md) | Consultivo, replays ASA-009/010. [ASA-011](missions/plans/ASA-011.md) em proposta |
+| A definir | Planejamento de contratos e missões personalizadas | Futuro |
 | v0.4.0 | Controladores matemáticos próprios | Futuro |
 | v0.4.1 | Orientação e navegação | Futuro |
 | v0.4.2 | Supervisor de segurança e contingências | Futuro |

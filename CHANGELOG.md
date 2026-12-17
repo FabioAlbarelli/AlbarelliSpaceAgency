@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.3.3 — 17/12/2026
+
+- Segurança consultiva, leitura passiva de recuperação, reserva de altura e integração vertical, painel com som opcional e checklist. Sem alteração das permissões de pilotagem.
+- Correção de identidade ASA-007/008 e ASA-0010, replays ASA-009/010, proposta ASA-011 e [relatório](entregas/Codex/flight-safety-recovery-v0.3.3.md).
+
 ## 0.3.2.1 — 14/12/2026
 
 - Interpolação linear, logarítmica e monotônica, perfis rastreáveis, novos sinais passivos e calibração opcional ASA-003.

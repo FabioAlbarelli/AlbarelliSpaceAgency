@@ -1,3 +1,4 @@
+import { Safety } from "./safety";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
@@ -335,7 +336,7 @@ function App() {
         <div className="heading">
           <div>
             <div className="eyebrow">
-              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.2.1
+              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.3
             </div>
             <h1>
               {
@@ -426,6 +427,9 @@ function App() {
                 </>
               )}
             </section>
+            <Safety key={String(row.session || "idle") + (active ? "-live" : "-history")}
+              report={active && online && live.recording ? live.safety : undefined}
+              phase={active ? online ? live.phase : "offline" : "history"} row={row} />
             <div className={stale ? "stale" : ""}>
               {stale && (
                 <div className="frozen">
