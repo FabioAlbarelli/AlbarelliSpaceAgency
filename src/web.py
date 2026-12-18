@@ -20,7 +20,8 @@ from .collector import Collector
 from .authority import Authority
 from .pilot_socket import serve_pilot, watchdog
 from . import conditions, forecasts
-from .intelligence import Inspections, history as inspection_history
+from .readiness import explorer_plan
+from .intelligence import Inspections
 
 
 def game_present():
@@ -200,9 +201,16 @@ def create_app(root=asa.ROOT, token=None, shutdown=None):
                 continue
         return sorted(items, key=lambda item: item["utc"], reverse=True)
 
+    @app.get("/api/readiness/asa-011")
+    def readiness(periapsis: float = 30000., buffer: float = 0.):
+        try:
+            return explorer_plan(periapsis, buffer)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
     @app.get("/api/inspection")
     def inspection():
-        return dict(status=inspections.status, busy=inspections.busy, latest=next(inspection_history(inspections.path), None))
+        return inspections.snapshot()
 
     @app.post("/api/inspection")
     def inspect_now(height: float = 0, latitude: float = 0, longitude: float = 0, detailed: bool = False):

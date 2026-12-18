@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.3.3.1 — 18/12/2026
+
+- Inspeção do Reliant sem chamadas incompatíveis de gimbal, diagnóstico parcial por campo e isolamento do histórico em Engenharia.
+- [ASA-011 em solo](missions/ASA-011.md), ficha do Explorer III e estudo offline de Δv por estágio e reserva de desórbita. [Relatório](entregas/Codex/orbital-readiness-v0.3.3.1.md).
+
 ## 0.3.3 — 17/12/2026
 
 - Segurança consultiva, leitura passiva de recuperação, reserva de altura e integração vertical, painel com som opcional e checklist. Sem alteração das permissões de pilotagem.

@@ -1,17 +1,22 @@
 """Passively characterize the current KSP configuration."""
 import math
 from .actuation import modulation
-from .planetary import calc, datum, fields, oid, read
+from .planetary import calc, datum, fields, oid, read, location
 from . import physics as p
 
 
 def engine(obj):
     info = fields(obj, """active propellant_names propellant_ratios thrust:N max_thrust:N
         available_thrust:N specific_impulse:s vacuum_specific_impulse:s throttle throttle_locked
-        independent_throttle thrust_limit can_shutdown can_restart gimballed gimbal_limit
-        gimbal_locked has_fuel flameout""")
+        independent_throttle thrust_limit can_shutdown can_restart gimballed has_fuel flameout""")
+    fixed = info["gimballed"]["value"] is False
+    if info["gimballed"]["value"] is not True:
+        for key in ("gimbal_limit", "gimbal_locked"):
+            info[key] = datum(None, source="motor sem gimbal" if fixed else "gimbal não confirmado")
+    else:
+        info.update(fields(obj, "gimbal_limit gimbal_locked"))
     names = info["propellant_names"]["value"]
-    angle = read(obj, "gimbal_range")
+    angle = None if fixed else read(obj, "gimbal_range")
     info.update(gimbal_range=calc(math.radians(angle) if p.valid(angle) else None, "rad", "kRPC · ° × π/180"),
                 modulation=calc(modulation(names, info["independent_throttle"]["value"],
                                              info["throttle_locked"]["value"]), "1", "propelentes e flags", True),
@@ -24,8 +29,10 @@ def engine(obj):
 
 
 def component(part, frame):
-    data = fields(part, """name title stage decouple_stage mass:kg dry_mass:kg temperature:K
-                  max_temperature:K skin_temperature:K max_skin_temperature:K crossfeed""")
+    data = fields(part, "name")
+    location.set(f"{location.get()} · {data['name']['value'] or 'N/D'}")
+    data.update(fields(part, """title stage decouple_stage mass:kg dry_mass:kg temperature:K
+                  max_temperature:K skin_temperature:K max_skin_temperature:K crossfeed"""))
     modules = read(part, "modules")
     names = [read(m, "name") for m in modules] if modules is not None else None
     data.update(id=datum(oid(part)), parent=datum(oid(read(part, "parent"))),
@@ -66,9 +73,11 @@ def component(part, frame):
 def stages(vessel, ready):
     result = {}
     for key in ("stages", "decouple_stages"):
+        location.set("veículo")
         groups = read(vessel, key)
         records = []
-        for group in groups or []:
+        for index, group in enumerate(groups or []):
+            location.set(f"{key}[{index}]")
             parts = read(group, "parts")
             entry = dict(number=datum(read(group, "number")),
                          parts=datum([oid(part) for part in parts] if parts is not None else None))
@@ -97,7 +106,13 @@ def vehicle(vessel, body):
     flight = read(vessel, "flight", fixed) if fixed is not None else None
     data.update(fields(flight, "mean_altitude:m speed_of_sound:m/s true_air_speed:m/s atmosphere_density:kg/m³"))
     parts = read(read(vessel, "parts"), "all")
-    items = [component(part, frame) for part in parts or []]
+    items = []
+    for index, part in enumerate(parts or []):
+        token = location.set(f"peça {index+1}")
+        try:
+            items.append(component(part, frame))
+        finally:
+            location.reset(token)
     data["part_count"] = datum(len(parts) if parts is not None else None)
     motors = [i["engine"] for i in items if i["engine"]]
     fuels = [m["propellant_names"]["value"] for m in motors]

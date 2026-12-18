@@ -34,6 +34,7 @@ import {
 import { FlightBoard, Plot, Events } from "./instruments";
 import "./style.css";
 import { Simulation } from "./simulation";
+import { Readiness } from "./readiness";
 import { Intelligence } from "./intelligence";
 import { Pilot } from "./pilot";
 import { Conditions } from "./conditions";
@@ -336,7 +337,7 @@ function App() {
         <div className="heading">
           <div>
             <div className="eyebrow">
-              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.3
+              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.3.1
             </div>
             <h1>
               {
@@ -622,6 +623,7 @@ function App() {
                 "Segurança",
                 "Análise de voo",
                 "Simulação",
+                "Preparação orbital",
               ].map((title, i) => (
                 <button
                   key={title}
@@ -632,9 +634,14 @@ function App() {
                 </button>
               ))}
             </div>
+            {engineering === 8 && <Readiness />}
             {engineering === 7 && <Simulation flights={lib.flights} />}
             {engineering < 6 && (
               <Intelligence
+                key={JSON.stringify([active, online, live.row?.session, live.row?.current_stage, live.phase])}
+                session={live.row?.session}
+                stage={live.row?.current_stage}
+                active={active}
                 page={engineering}
                 recording={
                   online && (live.recording || live.phase === "paused")

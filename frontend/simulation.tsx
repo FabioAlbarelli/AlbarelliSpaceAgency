@@ -373,6 +373,7 @@ export function Simulation({ flights }: { flights: Entry[] }) {
           <ChartSpline />
           Simulação offline · sem atuação
         </h3>
+        <p className="warn">Perfis históricos · a seleção é independente da nave ativa.</p>
         {!profile ? (
           <p>
             Sem perfil registrado. Faça uma inspeção em Engenharia antes de

@@ -32,3 +32,7 @@ Congelar fonte, versão, unidades e parâmetros antes do ensaio. Segmentar antes
 ## 0.3.3
 
 Associar rótulos corrigidos por identificador imutável, origem e hash. Conservar exceções e decisões mesmo após reversão. Separar plano, autorização, execução e confirmação. Medir antecedência em relação ao evento observado. Distinguir ausência de alteração, perda de transporte e leitura vencida. Invalidar resultados assíncronos por vínculo e idade. Testar casos degradados, identificações divergentes e reinício do relógio. Em testes locais no Windows, manter servidor e navegador no mesmo contexto de rede.
+
+## 0.3.3.1
+
+Antes de ler uma propriedade condicional, conferir a capacidade do componente. Testar exceções declaradas e classes geradas em execução. Registrar a origem da falha por campo sem expor pilhas ou caminhos. Invalidar o resultado anterior no início de cada consulta. Distinguir fonte arquivada, vínculo, geração e contexto da leitura mesmo após falha, reconexão ou ausência da primeira amostra. Testar orçamento de massas separado da propagação dinâmica.

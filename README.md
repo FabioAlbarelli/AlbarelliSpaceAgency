@@ -1,6 +1,12 @@
-# ASA Flight Control 0.3.3 — Flight Safety & Recovery
+# ASA Flight Control 0.3.3.1 — Orbital Readiness
 
 Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
+
+## Preparação orbital
+
+**Engenharia → Preparação orbital** calcula o [orçamento por estágio e a reserva de desórbita](docs/orbital-readiness.md) do [Explorer III Rev. 01](vehicles/ASA-Explorer-III-01.md). O cenário fixo é independente da nave ativa. A [ASA-011](missions/ASA-011.md) segue em solo com parecer NO GO.
+
+Na inspeção, falhas de campos opcionais aparecem por componente. Durante o vínculo apenas a leitura pontual da sessão e estágio correspondentes pode aparecer. O histórico continua disponível offline. [Detalhes da inspeção](docs/vehicle-intelligence.md).
 
 ## Segurança e recuperação
 
@@ -18,7 +24,7 @@ A seção **Voo** acompanha a coleta ao vivo. O parecer pré-voo exige verifica�
 
 **Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. O comandante confirmou potência, pitch, yaw, roll, SAS e RCS na ASA-005. Estágio e transferência efetiva ainda aguardam validação.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/flight-safety-recovery-v0.3.3.md).
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/orbital-readiness-v0.3.3.1.md).
 
 ## Engenharia e inteligência de missão
 

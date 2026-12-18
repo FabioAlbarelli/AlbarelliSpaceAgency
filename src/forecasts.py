@@ -103,6 +103,8 @@ def freeze(record, req, data=None):
         craft = Craft(mass,0,0,0,0,0,stage=val(summary,"current_stage") or 0,swivel=swivel)
         warnings.append("Balística sem propulsão. Velocidades iniciais inerciais.")
     else:
+        if any(issue["call"].endswith((".engine", ".all")) for issue in record.get("issues", [])):
+            raise ValueError("Inventário incompleto. Repita a inspeção antes da previsão propulsada")
         if len(motors)!=1:
             raise ValueError("Selecione um perfil com um único motor e alimentação conhecida")
         motor = motors[0]["engine"]

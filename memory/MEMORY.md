@@ -35,3 +35,7 @@ Explorer IIb Rev. 01. ASA-006 teste relatado, sessão 2d97d1d4 só em solo. ASA-
 ## 17/12/2026 · 0.3.3
 
 Retificação do comandante. ASA-007 solo sem CSV atribuído. ASA-008 guiada (687d7a87, rótulo 007) teve acionamentos acidentais ao tentar pausar. ASA-009 b6e02640, acidente revertido com Jeb preservado e responsabilidade compartilhada. ASA-010 fd182f6a (rótulo 0010), Explorer IIb Rev. 01 recuperado, Jeb vivo, 165.644 fundos, 57,3 de ciência, reputação 31 segundo o comandante. [Auditoria](../entregas/Codex/flight-safety-recovery-v0.3.3.md). ASA-011 somente proposta. Nome, descrição e plano de recuperação obrigatórios. Tripulação antes de ciência e contratos. Aplicar o [protocolo](../docs/operations/standard-operating-procedures.md) e preservar cada exceção.
+
+## 18/12/2026 · 0.3.3.1
+
+[ASA-011](../missions/ASA-011.md) · [Explorer III Rev. 01](../vehicles/ASA-Explorer-III-01.md) em solo, sessão fc2ffcda1a7e4d0687279a742d3fc6f6 da 0.3.3. Primeira validação de solo relatada, NORMAL, RECOVERY_READY, Mk16 individual e escudo reconhecidos, checklist operacional, alteração para 2.000 m visível. NO GO mantido pelos planos pendentes. Falha de inspeção com Reliant, sem lançamento. [Investigação e correção](../entregas/Codex/orbital-readiness-v0.3.3.1.md). A validação real da correção está pendente.

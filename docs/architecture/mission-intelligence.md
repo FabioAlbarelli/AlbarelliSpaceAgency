@@ -36,3 +36,7 @@ A orientação na reentrada dependerá da normal protegida identificada na peça
 ## 0.3.3 · parecer consultivo
 
 O [Safety Manager e o Recovery Manager](../flight-safety.md) recebem amostras e dados passivos. O parecer sai no WebSocket de observação sem caminho para Authority. O supervisor com veto permanece futuro. Histórico, inspeção e previsão não concedem atuação.
+
+## 0.3.3.1 · preparação orbital
+
+Inspections separa o resultado da geração corrente do arquivo histórico. As falhas opcionais usam contexto local da varredura. src/readiness.py recebe parâmetros escalares e uma sequência de queimas para calcular [orçamento ideal](../orbital-readiness.md). A rota de estudo do Explorer III é independente do coletor, prognóstico de trajetória e autoridade de voo.

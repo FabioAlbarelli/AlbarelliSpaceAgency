@@ -25,6 +25,7 @@
 | v0.3.2 | Motor de dinâmica de voo e previsão de trajetórias | Validado parcialmente pela [ASA-008](missions/ASA-008.md), registrada como ASA-007 |
 | v0.3.2.1 | Calibração física e procedimentos | Comparação histórica entregue. Validar perfil medido e carga em movimento em futuro ensaio autorizado |
 | v0.3.3 | [Segurança e recuperação](docs/flight-safety.md) | Consultivo, replays ASA-009/010. [ASA-011](missions/plans/ASA-011.md) em proposta |
+| v0.3.3.1 | [Preparação orbital](docs/orbital-readiness.md) | Inspeção corrigida e orçamento offline. ASA-011 em solo, NO GO. Pendentes validação kRPC, trajetória, retorno e proteção térmica |
 | A definir | Planejamento de contratos e missões personalizadas | Futuro |
 | v0.4.0 | Controladores matemáticos próprios | Futuro |
 | v0.4.1 | Orientação e navegação | Futuro |

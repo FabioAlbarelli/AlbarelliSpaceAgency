@@ -2,6 +2,7 @@
 from contextvars import ContextVar
 from enum import Enum
 import math
+import re
 import krpc
 
 from . import physics as p
@@ -10,13 +11,34 @@ from . import physics as p
 checkpoint = ContextVar("inspection_checkpoint", default=lambda: None)
 
 
+issues = ContextVar("inspection_issues", default=None)
+location = ContextVar("inspection_location", default="inspeção")
+
+
+def diagnostic(exc, call):
+    # Never expose server stack traces, paths or arbitrary exception text.
+    first = str(exc).partition("\n")[0].strip()
+    message = first if re.fullmatch(r"[\w .(),-]{1,160}", first) else "Mensagem omitida"
+    return dict(component=location.get(), call=call, error=type(exc).__name__, message=message)
+
+
 def read(obj, key, *args):
     checkpoint.get()()
     try:
         value = getattr(obj, key)
         value = value(*args) if callable(value) else value
         return value.name if isinstance(value, Enum) else value
-    except (AttributeError, ValueError, TypeError, krpc.error.RemoteError):
+    except (krpc.error.ConnectionError, ConnectionError, TimeoutError, InterruptedError):
+        raise
+    except Exception as exc:
+        # kRPC can generate exception classes per connection (not RemoteError subclasses).
+        if not (isinstance(exc, (AttributeError, ValueError, TypeError, krpc.error.RemoteError))
+                or getattr(type(exc), "_service_name", None)
+                or type(exc).__module__.startswith("krpc.")):
+            raise
+        errors = issues.get()
+        if errors is not None and obj is not None and not isinstance(exc, AttributeError):
+            errors.append(diagnostic(exc, type(obj).__name__ + "." + key))
         return None
 
 

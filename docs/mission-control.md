@@ -82,3 +82,5 @@ Eventos recentes aparecem primeiro. UT e MET identificam observações da simula
 Em Voo ou Missões, digite uma observação e clique em **Salvar observação**. O registro inclui UTC, missão e, se a amostra for da mesma missão, UUID e MET no momento de salvar. A seleção da missão recupera as notas locais em ordem decrescente. Rascunhos ficam na sessão da aba. Os textos salvos ficam em telemetry/observations fora do Git, separados dos CSVs, dos contratos kRPC e do jogo. Recarregue a página para consultar registros salvos por outra aba.
 
 Na 0.3.3, /api/live acrescenta safety ao retrato do coletor. [Painel e checklist](flight-safety.md). O catálogo acrescenta a correspondência histórica ao nome visível e conserva mission bruto.
+
+A 0.3.3.1 separa leituras da sessão e arquivo histórico. Engenharia → Preparação orbital consulta GET /api/readiness/asa-011 para o [estudo offline](orbital-readiness.md) do Explorer III.

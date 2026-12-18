@@ -12,10 +12,12 @@ type Part = {
   resources: Fields[];
 };
 type Body = { physical: Fields; orbit: Fields; profile: Fields[] };
+type Issue = { component: string; call: string; error: string; message: string };
 type Report = {
+  issues?: Issue[];
   utc: string;
   elapsed: number;
-  context: Record<string, string>;
+  context: Record<string, string | number | undefined>;
   catalog: Record<string, Body>;
   vehicle: {
     summary: Fields;
@@ -29,7 +31,7 @@ type Report = {
     removed: Record<string, number>;
   };
 };
-type Response = { status: string; busy: boolean; latest: Report | null };
+type Response = { status: string; busy: boolean; linked?: boolean; binding?: { session?: string; current_stage?: number }; failure?: Issue; latest: Report | null };
 const labels: Record<string, string> = {
   mass: "Massa",
   is_star: "Estrela",
@@ -253,11 +255,11 @@ function StageList({
     </>
   );
 }
-function Profile({ r, page }: { r: Report; page: number }) {
+function Profile({ r, page, linked }: { r: Report; page: number; linked: boolean }) {
   const [selected, select] = useState("");
   const v = r.vehicle,
     c = r.context;
-  const name = selected || c.body || Object.keys(r.catalog)[0];
+  const name = selected || String(c.body || Object.keys(r.catalog)[0]);
   const body = r.catalog[name];
   const pieces = v.components;
   const groups = [
@@ -284,7 +286,7 @@ function Profile({ r, page }: { r: Report; page: number }) {
     v.summary.mass?.value != null
   )
     warnings.push("Massa seca maior que a total");
-  if (!r.catalog[c.body]) warnings.push("Corpo do veículo fora do catálogo");
+  if (!r.catalog[String(c.body)]) warnings.push("Corpo do veículo fora do catálogo");
   if (!pieces.length) warnings.push("Inventário vazio ou indisponível");
   const ids = new Set(pieces.map((i) => i.part.id.value));
   if (
@@ -296,13 +298,17 @@ function Profile({ r, page }: { r: Report; page: number }) {
   return (
     <>
       <p className="warn">
-        Histórico · {r.utc} · {c.mission} · {c.vessel} {c.revision} ·{" "}
+        {linked ? "Inspeção da sessão · leitura pontual" : "Histórico"} · {r.utc} · {c.mission} · {c.vessel} {c.revision} ·{" "}
         {r.elapsed} s de consulta
       </p>
       <small>
         Sessão {c.session} · UT {show(c.ut_start)} a {show(c.ut_end)} s · KSP{" "}
         {c.game || "N/D"} · Mods {c.mods || "N/D"}
       </small>
+      {!!r.issues?.length && <details open>
+        <summary>Inspeção parcial · {r.issues.length} falha(s)</summary>
+        {r.issues.map((x, i) => <p key={i}>{x.component} · {x.call} · {x.error} · {x.message}</p>)}
+      </details>}
       <details hidden={page > 1} open>
         <summary>Corpo celeste · {name}</summary>
         <select
@@ -429,10 +435,13 @@ function Profile({ r, page }: { r: Report; page: number }) {
 
 const Snapshot = memo(Profile);
 export function Intelligence({
-  recording,
+  recording, active, session, stage,
   page,
 }: {
   recording: boolean;
+  active: boolean;
+  session: unknown;
+  stage: unknown;
   page: number;
 }) {
   const [state, set] = useState<Response>(),
@@ -447,10 +456,14 @@ export function Intelligence({
         if (!done) {
           set(data);
           fail("");
-          if (data.busy) timer = window.setTimeout(load, 1800);
+          if (data.busy || recording) timer = window.setTimeout(load, 1800);
         }
       } catch {
-        if (!done) fail("Não foi possível consultar o arquivo local.");
+        if (!done) {
+          set(undefined);
+          fail("Não foi possível consultar o arquivo local.");
+          if (recording) timer = window.setTimeout(load, 2500);
+        }
       }
     }
     load();
@@ -459,6 +472,16 @@ export function Intelligence({
       clearTimeout(timer);
     };
   }, [rev, recording]);
+  const r = state?.latest;
+  const linked = !!state?.linked;
+  // Pausing before the first UT tick can leave the stream without a row.
+  const expectedSession = session ?? state?.binding?.session;
+  const expectedStage = stage ?? state?.binding?.current_stage;
+  const matches = linked && recording && !!expectedSession &&
+    r?.context.session === expectedSession && r.context.current_stage != null &&
+    (expectedStage == null || r.context.current_stage === expectedStage);
+  const visible = r && !state?.failure && !state?.busy &&
+    (matches || (!linked && !active));
   return (
     <section className="intel">
       <h3>
@@ -473,6 +496,7 @@ export function Intelligence({
             params.set(k, String(v)),
           );
           try {
+            set(undefined);
             await api("inspection?" + params, {});
             reload(rev + 1);
           } catch {
@@ -509,10 +533,11 @@ export function Intelligence({
       <p role="status">
         {error || state?.status} · Consulta pontual, sem atualização contínua.
       </p>
-      {state?.latest ? (
-        <Snapshot page={page} key={state.latest.utc + page} r={state.latest} />
+      {state?.failure && <p className="warn">{state.failure.call} · {state.failure.error} · {state.failure.message}</p>}
+      {visible ? (
+        <Snapshot page={page} key={r.utc + page} r={r} linked={linked} />
       ) : (
-        <p>Sem inspeção local. Inicie uma coleta em Missões.</p>
+        <p>{active || linked ? "Sem inspeção válida para o vínculo atual. Histórico oculto." : "Sem inspeção local."}</p>
       )}
     </section>
   );
