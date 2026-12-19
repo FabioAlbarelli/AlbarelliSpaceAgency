@@ -11,9 +11,11 @@ import {
 import { Live, Row, fmt, reading } from "./model";
 import { Horizon, Value } from "./instruments";
 import "./pilot.css";
+import { Ascent, type Plan } from "./ascent";
 
 type CommandValue = number | boolean;
 type Frame = {
+  guidance?: Plan; mode?: string; approved?: boolean; preflight?: boolean;
   state: string;
   reason: string;
   ready: boolean;
@@ -72,11 +74,12 @@ function usePilot(healthy: boolean) {
   const socket = useRef<WebSocket | null>(null);
   const seq = useRef(0);
   const last = useRef<Frame | null>(null);
-  function send(action: string, value?: CommandValue, confirmation?: string) {
+  function send(action: string, value?: CommandValue, confirmation?: string, options?: object) {
     const ws = socket.current;
     if (!ws || ws.readyState !== WebSocket.OPEN || !frame) return;
     ws.send(
       JSON.stringify({
+        ...options,
         action,
         value,
         confirmation,
@@ -185,6 +188,10 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
   const match = healthy && f?.ready && row.session === f.identity.session;
   const mine = !!f?.mine;
   const active = !!match && mine && f?.state === "CONTROLE REMOTO ATIVO";
+  const needsGO = row.situation === "pre_launch" || (row.vessel === "ASA Explorer III" && Number(row.current_stage) >= 2);
+  const allowed = active && (!needsGO || f?.approved === true);
+  const manual = allowed && (!f?.mode || f.mode === "observer");
+  const powerAllowed = manual || (allowed && f?.mode === "assist");
   const armed = mine && f?.state === "CONTROLE REMOTO ARMADO";
   const stage = f?.observed.stage;
   const engine = engineValues(row);
@@ -267,6 +274,9 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
         potência e os sistemas mantêm o último ajuste. Confira o jogo ao
         reassumir.
       </p>
+      <Ascent key={String(row.session)+String(row.current_stage)} row={row} active={active}
+        plan={match ? f?.guidance : undefined} mode={f?.mode} approved={match && f?.approved}
+        preflight={match && f?.preflight} send={send}/>
       <div className="pilot-grid">
         <section>
           <h3>
@@ -292,7 +302,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
               Seleção · {power}%
               <input
                 aria-label="Potência"
-                disabled={!active}
+                disabled={!powerAllowed}
                 type="range"
                 min={0}
                 max={100}
@@ -304,7 +314,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
               {[0, 25, 50, 75, 100].map((n) => (
                 <button
                   key={n}
-                  disabled={!active}
+                  disabled={!powerAllowed}
                   onClick={() => {
                     edit({ ...draft, throttle: n });
                     send("throttle", n / 100);
@@ -316,7 +326,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
             </div>
             <button
               className="wide primary"
-              disabled={!active || draft.throttle == null}
+              disabled={!powerAllowed || draft.throttle == null}
               onClick={() => send("throttle", power / 100)}
             >
               Aplicar seleção · {power}%
@@ -362,14 +372,14 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
                       min="-1"
                       max="1"
                       step=".01"
-                      disabled={!active}
+                      disabled={!manual}
                       value={v}
                       onChange={(e) =>
                         edit({ ...draft, [key]: +e.target.value })
                       }
                     />
                   </label>
-                  <button disabled={!active} onClick={() => send(key, v)}>
+                  <button disabled={!manual} onClick={() => send(key, v)}>
                     Aplicar {titles[key]}
                   </button>
                   <small>
@@ -380,7 +390,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
               );
             })}
             <button
-              disabled={!active}
+              disabled={!manual}
               className="wide"
               onClick={() => {
                 edit({ ...draft, pitch: 0, yaw: 0, roll: 0 });
@@ -411,7 +421,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
                     <small>{display(value, key)}</small>
                   </span>
                   <button
-                    disabled={!active || typeof value !== "boolean"}
+                    disabled={!manual || typeof value !== "boolean"}
                     onClick={() => send(key, !value)}
                   >
                     {value === true ? "Desligar" : "Ligar"}
@@ -431,7 +441,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
                 </p>
                 <button
                   className="handoff wide"
-                  disabled={!active}
+                  disabled={!manual}
                   onClick={() => send("stage", f.confirm![1], f.confirm![0])}
                 >
                   Confirmar próximo estágio
@@ -440,7 +450,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
             ) : (
               <button
                 className="wide"
-                disabled={!active || typeof stage !== "number" || stage <= 0}
+                disabled={!manual || typeof stage !== "number" || stage <= 0}
                 onClick={() => send("prepare", Number(stage))}
               >
                 Preparar próximo estágio

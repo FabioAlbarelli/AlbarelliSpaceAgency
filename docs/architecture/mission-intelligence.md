@@ -40,3 +40,7 @@ O [Safety Manager e o Recovery Manager](../flight-safety.md) recebem amostras e 
 ## 0.3.3.1 · preparação orbital
 
 Inspections separa o resultado da geração corrente do arquivo histórico. As falhas opcionais usam contexto local da varredura. src/readiness.py recebe parâmetros escalares e uma sequência de queimas para calcular [orçamento ideal](../orbital-readiness.md). A rota de estudo do Explorer III é independente do coletor, prognóstico de trajetória e autoridade de voo.
+
+## 0.3.4 · orientação experimental
+
+[Guidance](../ascent-guidance.md) calcula propostas vetoriais e margem de energia a partir da telemetria, sem acesso ao adaptador. A autoridade exclusiva do backend valida o GO, vínculo, envelope, modo e cancelamento. O ciclo de watchdog aplica apenas propostas atuais autorizadas. O contexto passivo continua fora da gravação. Replays e simulação usam a mesma lógica pura sem conexão com o jogo.

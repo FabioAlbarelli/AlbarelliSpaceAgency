@@ -218,3 +218,9 @@
     min-height: 355px;
   }
 }
+
+.ascent svg[role="img"] { display:block; width:100%; margin-top:8px }
+.ascent .actions select { width:auto; max-width:100% }
+.ascent input[type="checkbox"] { display:inline; width:auto; margin:0 5px 0 0 }
+.ascent form input { width:126px }
+.ascent { margin-top:12px }

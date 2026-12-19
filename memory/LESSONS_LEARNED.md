@@ -37,3 +37,7 @@ O incidente de Espaço acima pertence à ASA-008 guiada conforme retificação. 
 ## ASA-011 · Explorer III
 
 No kRPC 0.8.0 o Reliant sem gimbal rejeita leituras de limite e trava. O erro de inspeção é independente do estado da telemetria. O contador 5 na plataforma precede o evento 4. O arquivo de montagem conserva o Mk16 a 1.000 m embora o registro salvo da nave confirme 2.000 m. Conferir ambos a cada nova preparação. TWR instalado somando os dois motores não é TWR de partida. O orçamento ideal e o escudo presente não certificam retorno orbital.
+
+## ASA-011 · Explorer III · 0.3.4
+
+O contador 2 em MET 80,38 não comprovou empuxo até 83,58. A rotação já era alta antes da queima. Examinar vetores e taxa junto de q, massa e aletas descartadas antes de atribuir causa ao gimbal. Heading e roll variam perto da vertical. Ap acima do alvo pode coexistir com Pe negativo e falta de combustível. Na [tentativa C](../entregas/Codex/ascent-guidance-v0.3.4.md) quase 50 EC acabaram em menos de três segundos. A geração durante a queima pode mascarar a margem sem motor. Reservar energia antes de ciência e revalidar o estado após retrocessos de UT.

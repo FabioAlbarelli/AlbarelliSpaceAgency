@@ -39,3 +39,7 @@ Retificação do comandante. ASA-007 solo sem CSV atribuído. ASA-008 guiada (68
 ## 18/12/2026 · 0.3.3.1
 
 [ASA-011](../missions/ASA-011.md) · [Explorer III Rev. 01](../vehicles/ASA-Explorer-III-01.md) em solo, sessão fc2ffcda1a7e4d0687279a742d3fc6f6 da 0.3.3. Primeira validação de solo relatada, NORMAL, RECOVERY_READY, Mk16 individual e escudo reconhecidos, checklist operacional, alteração para 2.000 m visível. NO GO mantido pelos planos pendentes. Falha de inspeção com Reliant, sem lançamento. [Investigação e correção](../entregas/Codex/orbital-readiness-v0.3.3.1.md). A validação real da correção está pendente.
+
+## 19/12/2026 · 0.3.4 · ASA-011
+
+[Investigação](../entregas/Codex/ascent-guidance-v0.3.4.md) de fc2ffcda em solo, 7dc5f2ab, 1b9c2cf2 e f6beba3b com ativações e 16aba6a0 e ee144d04 de volta ao solo. Dez inspeções na 0.3.3.1 confirmam leitura do Explorer III Rev. 01 inclusive com Reliant fixo. Em f6beba3b houve rotação antes do empuxo do Swivel, excesso de apoastro, Pe final negativo e EC zero após tentativa de ciência relatada. Campanha de volta à plataforma segundo o comandante, sem recuperação comprovada. [Plano](../missions/plans/ASA-011.md) NO GO. PID próprio e gestão de ascensão, energia e reserva testados offline. Sem comandos reais na entrega.

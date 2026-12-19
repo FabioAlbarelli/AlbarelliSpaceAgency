@@ -21,3 +21,7 @@ Antes de enviar comandos próprios, conferir plano autorizado, fase, próximo es
 ## Parecer de segurança da 0.3.3
 
 Toda nave ou avião requer nome e descrição. Nenhum lançamento autorizado sem plano de recuperação. Sobrevivência da tripulação precede ciência, metas e contratos. Identificar ambiente e foco em cada instrução. Separar planejamento, autorização, execução e confirmação. Uma intenção ou um envio não comprova efeito. Registrar exceções, acidentes e decisões mesmo após reversão. Incorporar as lições ao projeto e à missão seguintes. O checklist consultivo não concede autoridade, não bloqueia entradas manuais e não substitui confirmação do comandante.
+
+## 0.3.4 · autorização de ascensão
+
+O parecer consultivo e a aprovação remota são distintos. O backend exige GO e autorização explícita por trecho guiado. A orientação não inicia queimas ou separações. O cancelamento tenta neutralizar eixos e conserva potência. Os [blocos ASA-011-OBS-01 e ASA-011-CTRL-02](../ascent-guidance.md) separam observação e ensaio futuro controlado. ASA-011 permanece NO GO.

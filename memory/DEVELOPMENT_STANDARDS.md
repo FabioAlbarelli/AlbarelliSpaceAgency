@@ -36,3 +36,7 @@ Associar rótulos corrigidos por identificador imutável, origem e hash. Conserv
 ## 0.3.3.1
 
 Antes de ler uma propriedade condicional, conferir a capacidade do componente. Testar exceções declaradas e classes geradas em execução. Registrar a origem da falha por campo sem expor pilhas ou caminhos. Invalidar o resultado anterior no início de cada consulta. Distinguir fonte arquivada, vínculo, geração e contexto da leitura mesmo após falha, reconexão ou ausência da primeira amostra. Testar orçamento de massas separado da propagação dinâmica.
+
+## Controle em malha fechada · 0.3.4
+
+Isolar propostas determinísticas de autoridade e transporte. Vincular aprovação à identidade e invalidar após reconfiguração ou regressão temporal. Revalidar titular, idade, envelope e cancelamento entre escritas. Evitar filas de comandos antigos. Separar proposta, envio, leitura posterior e efeito físico. Testar saturação, anti-windup, perda de vínculo e transferência. Distinguir reprodução de entradas gravadas de integração dinâmica com realimentação. Preservar hashes, segmentar por sessão e declarar os graus de liberdade e atrasos ausentes em cada bancada.

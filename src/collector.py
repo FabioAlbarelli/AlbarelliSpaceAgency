@@ -86,7 +86,7 @@ class Collector:
                     self.pilot.disconnect(msg.detail)
                     self.parts = None
             elif isinstance(msg, dict):
-                self.pilot.sample(msg, json.loads(msg.get("control_inputs", "{}")))
+                self.pilot.sample(msg, json.loads(msg.get("control_inputs", "{}")), self.reader.snapshot(msg))
             else:
                 self.pilot.disconnect(str(msg))
         with self.lock:
@@ -123,6 +123,12 @@ class Collector:
 
         row = result["row"] or {}
         result["safety"] = assess(row, self.reader.snapshot(row), separated, result["phase"])
+        if self.pilot and result["recording"]:
+            plan = self.pilot.plan
+            if plan.get("ut") == row.get("ut") and "energy" in plan:
+                result["safety"]["energy"] = plan["energy"]
+                result["safety"]["approved"] = self.pilot._go()
+                result["safety"]["checks"]["Autorização técnica"] = self.pilot.preflight
         return result
 
     def start(self, mission, revision):

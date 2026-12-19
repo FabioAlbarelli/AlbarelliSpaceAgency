@@ -9,7 +9,7 @@ from .authority import Peer
 async def watchdog(pilot):
     while True:
         await asyncio.sleep(.15)
-        await asyncio.to_thread(pilot.tick)
+        await asyncio.to_thread(pilot.drive)
 
 
 async def serve_pilot(ws: WebSocket, pilot):

@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.3.4 — 19/12/2026
+
+- [Investigação da ASA-011](entregas/Codex/ascent-guidance-v0.3.4.md) em seis sessões preservadas. Retorno à plataforma relatado, missão aberta.
+- [Orientação experimental](docs/ascent-guidance.md) com PID vetorial, fases por telemetria, modulação de potência, corte, reserva e alertas elétricos. GO no backend, autorização por trecho, cancelamento, gráficos e diário em Pilotagem.
+- Replay observador, simulação dinâmica e regressão web. Ensaios reais pendentes.
+
 ## 0.3.3.1 — 18/12/2026
 
 - Inspeção do Reliant sem chamadas incompatíveis de gimbal, diagnóstico parcial por campo e isolamento do histórico em Engenharia.

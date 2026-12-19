@@ -14,6 +14,8 @@ export type Report = {
     equipment?: {name:string; stage:number; module:string}[]};
   checks: Record<string, boolean | null>;
   separated?: boolean;
+  approved?: boolean;
+  energy?: {level:string; percent?:number; seconds?:number};
 };
 
 const manual = ["Nome e descrição conferidos", "Propelentes e estágios conferidos", "Plano de trajetória", "Plano de recuperação"];
@@ -24,19 +26,19 @@ const yes = (v?: boolean|null) => v == null ? "N/D" : v ? "sim" : "não";
 function Checklist({ report }: { report: Report }) {
   const [confirmed, set] = useState<string[]>([]);
   const checks = Object.entries(report.checks);
-  const go = checks.length > 0 && checks.every(([,v]) => v === true)
+  const go = report.approved || checks.length > 0 && checks.every(([,v]) => v === true)
     && confirmed.length === manual.length && report.level === "NORMAL";
   return <details>
     <summary>Pré-voo · <b className={go ? "green" : "warn"}>{go ? "GO" : "NO GO"}</b> · parecer consultivo</summary>
-    <div className="requirements">
+    {!report.approved && <div className="requirements">
       {checks.map(([label,v]) => <span key={label}>{label} · <b>{v == null ? "UNKNOWN" : v ? "GO" : "NO GO"}</b></span>)}
       {manual.map(label => <label key={label}>
         <input type="checkbox" checked={confirmed.includes(label)}
           onChange={e => set(e.target.checked ? [...confirmed,label] : confirmed.filter(x=>x!==label))} />
         {label} · {confirmed.includes(label) ? "GO" : "UNKNOWN"}
       </label>)}
-    </div>
-    <small>Confirmações locais do comandante. Nenhuma autorização ou atuação automática.</small>
+    </div>}
+    <small>{report.approved ? "GO registrado pelo comandante nesta sessão." : "Conferência local. A aprovação para atuação ocorre em Pilotagem."}</small>
   </details>;
 }
 
@@ -82,6 +84,10 @@ export function Safety({report,phase,row}: {report?: Report; phase?:string; row:
         enable(e.target.checked);
       }}/> Som</label>
     </div>
+    {report.energy && <div className={report.energy.level==="NORMAL"?"cyan":"warn"}>
+      EC · {fmt(report.energy.percent,"%")} · {report.energy.level==="SCIENCE"?"Suspensão de transmissões recomendada":report.energy.level}
+      {" · autonomia est. "}{fmt(report.energy.seconds,"s")}
+    </div>}
     <div className="reserve">
       <span>AGL <b>{fmt(row.surface_altitude,"m")}</b></span>
       <span>Vertical <b>{fmt(row.vertical_speed,"m/s")}</b></span>

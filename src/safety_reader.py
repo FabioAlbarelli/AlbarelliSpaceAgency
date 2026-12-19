@@ -72,6 +72,7 @@ class Reader:
                     if name in modules:
                         equipment.append(dict(name=read(p, "title"), stage=read(p, "stage"), module=name))
             engines = read(vessel.parts, "engines")
+            capacity = read(read(vessel, "resources"), "max", "ElectricCharge")
             gravity = read(body, "surface_gravity")
             atmosphere = read(body, "has_atmosphere")
             index = 0
@@ -79,7 +80,7 @@ class Reader:
             while not cancel.is_set():
                 start = monotonic()
                 chutes = link.chutes  # Same order and objects as state streams.
-                data = dict(gravity=gravity, atmosphere=atmosphere, equipment=equipment,
+                data = dict(capacity=capacity, gravity=gravity, atmosphere=atmosphere, equipment=equipment,
                             control=read(vessel.control, "state"), comm=read(read(vessel, "comms"), "can_communicate"),
                             propulsion=propulsion(engines),
                             retro=alignment(vessel), inventory=chutes is not None,

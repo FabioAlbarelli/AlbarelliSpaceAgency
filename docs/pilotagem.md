@@ -45,3 +45,7 @@ Somente após autorização específica, em ambiente de teste separado da campan
 2. Se autorizado, teste luzes e restaure o estado inicial. Compare solicitação, resposta visual, leitura posterior e diário. Libere por Esc e verifique que os botões ficam desabilitados.
 3. Com autorização para eixos, teste um de cada vez com pequena entrada e neutro imediato. Confira sinais no indicador do jogo. Interrompa diante de qualquer divergência. Teste perda da aba com entradas neutras e confirme que a reconexão exige nova autorização.
 4. Encerre a coleta e compare UUID, UT, MET e UTC no CSV e JSONL. Registre versão, veículo, resultado e latência em Observações. Reserve potência com motor ativo, estágio, voo de aeronave e transferência sob carga para ensaios separados e autorizados.
+
+## 0.3.4 · pré-voo e ascensão
+
+O [guia de ascensão](ascent-guidance.md) detalha os bloqueios adicionais. Armar e ativar não bastam para atuar em pré-lançamento. O GO requer verificação do backend e confirmação do comandante em Pilotagem. No Explorer III o bloqueio também cobre os contadores 5 a 2. A orientação inicia em observador e requer nova autorização a cada trecho. Cancelar não corta potência.

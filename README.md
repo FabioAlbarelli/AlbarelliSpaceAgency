@@ -1,16 +1,20 @@
-# ASA Flight Control 0.3.3.1 — Orbital Readiness
+# ASA Flight Control 0.3.4 — Ascent Guidance
 
 Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
 
+## Orientação de ascensão
+
+[**Pilotagem**](docs/ascent-guidance.md) mostra atitude e potência desejadas e observadas, fases, energia e margem de Δv. O observador inicia sem atuação. Os modos experimentais assistido e automático do Explorer III exigem GO no backend e autorização por trecho propulsivo. Estágios e circularização permanecem manuais. Validação no KSP pendente.
+
 ## Preparação orbital
 
-**Engenharia → Preparação orbital** calcula o [orçamento por estágio e a reserva de desórbita](docs/orbital-readiness.md) do [Explorer III Rev. 01](vehicles/ASA-Explorer-III-01.md). O cenário fixo é independente da nave ativa. A [ASA-011](missions/ASA-011.md) segue em solo com parecer NO GO.
+**Engenharia → Preparação orbital** calcula o [orçamento por estágio e a reserva de desórbita](docs/orbital-readiness.md) do [Explorer III Rev. 01](vehicles/ASA-Explorer-III-01.md). O cenário fixo é independente da nave ativa. A [ASA-011](missions/ASA-011.md) retornou à plataforma segundo o comandante após três tentativas registradas. Missão aberta, NO GO.
 
 Na inspeção, falhas de campos opcionais aparecem por componente. Durante o vínculo apenas a leitura pontual da sessão e estágio correspondentes pode aparecer. O histórico continua disponível offline. [Detalhes da inspeção](docs/vehicle-intelligence.md).
 
 ## Segurança e recuperação
 
-A seção **Voo** acompanha a coleta ao vivo. O parecer pré-voo exige verificações automáticas e confirmação local dos planos. Ausência de evidência essencial mantém NO GO. O sistema permanece consultivo e preserva a autoridade manual. Estimativas de impacto, reserva e velocidade vertical de contato dependem da configuração observada. A legenda Safe vem do KSP quando disponível.
+A seção **Voo** acompanha a coleta ao vivo. O parecer pré-voo exige verificações automáticas e confirmação local dos planos. Ausência de evidência essencial mantém NO GO. O parecer de Voo permanece consultivo e preserva a autoridade manual. Estimativas de impacto, reserva e velocidade vertical de contato dependem da configuração observada. A legenda Safe vem do KSP quando disponível.
 
 [Modelo, limites e checklist](docs/flight-safety.md) · [ASA-009](missions/ASA-009.md) · [ASA-010](missions/ASA-010.md) · [Preparação ASA-011](missions/plans/ASA-011.md).
 
@@ -24,7 +28,7 @@ A seção **Voo** acompanha a coleta ao vivo. O parecer pré-voo exige verifica�
 
 **Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. O comandante confirmou potência, pitch, yaw, roll, SAS e RCS na ASA-005. Estágio e transferência efetiva ainda aguardam validação.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/orbital-readiness-v0.3.3.1.md).
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/ascent-guidance-v0.3.4.md).
 
 ## Engenharia e inteligência de missão
 

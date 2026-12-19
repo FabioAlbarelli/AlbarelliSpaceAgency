@@ -3,11 +3,13 @@ from collections import deque
 from dataclasses import dataclass, field
 import math
 import secrets
-from threading import RLock
+from threading import Event, RLock
 import time
 
 from .actuation import AXES, Actuator, Rejected, validate
 from .command_log import Journal
+from .guidance import Guidance, settings, Attitude
+from .safety import assess, regressed
 
 MONITOR = "MONITORAMENTO"
 ARMED = "CONTROLE REMOTO ARMADO"
@@ -34,6 +36,7 @@ class Authority:
     def __init__(self, data, clock=time.monotonic):
         self.clock = clock
         self.lock = RLock()
+        self.cancel = Event()
         self.journal = Journal(data)
         self.state, self.reason = MONITOR, "Somente leitura"
         self.adapter: Actuator | None = None
@@ -46,11 +49,23 @@ class Authority:
         self.confirm = None
         self.axes = set()
         self.follow = {}
+        self.guide = Guidance()
+        self.plan = {}
+        self.mode = "observer"
+        self.approved = None
+        self.preflight = False
+        self.driven = self.guided_stage = None
+        self.context = {}
         self.info = {}
 
     def bind(self, adapter, session, info):
         with self.lock:
             self.disconnect("Nova conexão de telemetria")
+            if session != self.session:
+                self.approved = None
+                self.guide = Guidance()
+            self.plan = {}
+            self.preflight = False
             self.adapter, self.session = adapter, session
             self.info = info
             self.row, self.observed, self.requested = {}, {}, {}
@@ -58,6 +73,7 @@ class Authority:
             self.epoch = secrets.token_hex(16)
 
     def disconnect(self, reason):
+        self.cancel.set()
         with self.lock:
             if self.owner:
                 self._release(FAULT, reason)
@@ -67,13 +83,14 @@ class Authority:
             self.epoch = secrets.token_hex(16)
 
     def suspend(self, reason):
+        self.cancel.set()
         with self.lock:
             if self.owner:
                 self._release(FAULT, reason)
             self.last = None
             self.epoch = secrets.token_hex(16)
 
-    def sample(self, row, readings):
+    def sample(self, row, readings, context=None):
         with self.lock:
             if not self.adapter:
                 return
@@ -81,7 +98,32 @@ class Authority:
                 self.disconnect("Sessão alterada")
                 return
             self.tick()
+            if regressed(self.row, row):
+                self.approved = None
+                self.guide = Guidance()
+                self.suspend("Regressão de relógio")
             self.row, self.last = row, self.clock()
+            self.context = context or {}
+            self.preflight = False
+            try:
+                self.plan = self.guide.step(row, self.context.get("capacity"))
+                if row.get("situation") == "pre_launch" and (
+                        row.get("vessel") != "ASA Explorer III" or row.get("current_stage") == 5):
+                    report = assess(row, self.context)
+                    self.preflight = (report["level"] == "NORMAL" and all(report["checks"].values())
+                                      and self.plan["energy"]["level"] != "CRITICAL")
+                    if row.get("vessel") == "ASA Explorer III":
+                        self.preflight = (self.preflight and self.plan.get("phase") == "PRELAUNCH"
+                                          and self.plan["energy"]["level"] != "UNKNOWN"
+                                          and self.plan.get("dv") is not None
+                                          and 15000 <= row["mass"] <= 15500)
+                    if not self.preflight:
+                        self.approved = None
+            except (ArithmeticError, ValueError, KeyError, TypeError):
+                self.approved = None
+                self.plan = {"block": "Dados de orientação inválidos"}
+            if self.mode != "observer" and (self.plan.get("block") or self.guided_stage != row.get("current_stage")):
+                self._release(FAULT, self.plan.get("block") or "Mudança de estágio")
             self.observed = {k: safe(v) for k, v in readings.items()}
             self.observed.update(stage=safe(row.get("current_stage")), throttle=safe(row.get("throttle")))
             for uid, (origin, key, value, sent) in list(self.follow.items()):
@@ -116,9 +158,11 @@ class Authority:
         # Only zero axes actually held by this lease, on its original handle.
         # Never touch throttle, switches, a newly selected vessel or staging.
         origin = self.owner.origin if self.owner else "sistema"
+        self.mode = "observer"
+        self.guide.pid = Attitude()
         self.owner, self.confirm = None, None
         self.epoch = secrets.token_hex(16)
-        if state != RELEASED or "stage" not in self.requested:
+        if state != RELEASED or ("stage" not in self.requested and self.requested.get("throttle") != 0):
             self._cancel_observations(reason)
         failures = []
         for key in sorted(self.axes):
@@ -138,6 +182,8 @@ class Authority:
         self._log(origin, "release", None, state, reason)
 
     def lost(self, peer):
+        if self.owner is peer:
+            self.cancel.set()
         with self.lock:
             if self.owner is peer:
                 self._release(FAULT, "Canal da aba encerrado")
@@ -170,7 +216,58 @@ class Authority:
                         requested=dict(self.requested), observed=dict(self.observed),
                         confirm=self.confirm[:2] if mine and self.confirm else None,
                         recent=list(self.journal.recent), log_error=self.journal.error,
-                        engines=self.info.get("engines"))
+                        engines=self.info.get("engines"), mode=self.mode,
+                        guidance=self.plan if self.fresh() else None,
+                        approved=self._go(), preflight=self.preflight and self.fresh())
+
+    def _identity(self):
+        return tuple(self.row.get(k) for k in ("session", "mission", "vessel", "revision", "body"))
+
+    def _go(self):
+        return self.approved == self._identity() and self.fresh() and (
+            self.row.get("situation") != "pre_launch" or self.preflight)
+
+    def _check_guidance(self):
+        stage = self.row.get("current_stage")
+        if (not self._go() or self.plan.get("block") or not self.plan.get("axes")
+                or self.clock()-self.last > .55 or self.row.get("situation") not in ("flying","sub_orbital")
+                or self.context.get("control") != "full" or self.context.get("comm") is not True
+                or self.context.get("propulsion") is not True or self.context.get("hot")):
+            raise Rejected(self.plan.get("block") or "NO GO · vínculo, controle ou leitura insuficiente")
+        names = {p.get("name") for p in self.info.get("parts") or []}
+        if {4:"liquidEngine.v2", 2:"liquidEngine2.v2"}.get(stage) not in names:
+            raise Rejected("Motor incompatível com o estágio")
+        if self.adapter.read("sas") is not False or self.adapter.stage() != stage:
+            raise Rejected("SAS ou estágio incompatível")
+
+    def drive(self):
+        """Watchdog worker. At most one batch per fresh UT. No queued proposals."""
+        with self.lock:
+            self.tick()
+            if self.mode == "observer" or not self.owner:
+                return
+            try:
+                if self.last is None or self.clock()-self.last > .55:
+                    raise Rejected("Telemetria antiga")
+                if self.driven == self.plan["ut"]:
+                    return
+                self._check_guidance()
+                self.driven = self.plan["ut"]
+                self._log(self.owner.origin, "guidance", self.plan["errors"], self.mode,
+                          self.plan["phase"]+" · "+self.plan["reason"])
+                if self.journal.error:
+                    raise OSError("Caixa-preta")
+                cutoff = self.plan["phase"] == "CUTOFF"
+                if self.mode == "auto":
+                    self._write(self.owner, "throttle", self.plan["power"], self.last)
+                if cutoff:
+                    self._release(RELEASED, "Corte enviado · verificar empuxo" if self.mode == "auto"
+                                  else "Corte manual recomendado · potência mantida")
+                    return
+                for key in AXES:
+                    self._write(self.owner, key, self.plan["axes"][key], self.last)
+            except Exception as exc:
+                self._release(FAULT, str(exc) if isinstance(exc, Rejected) else "Falha de orientação · "+type(exc).__name__)
 
     def _validate_time(self, issue):
         if self.clock()-issue > TTL or not self.fresh() or (
@@ -186,14 +283,23 @@ class Authority:
         self._validate_time(issue)
 
     def _write(self, peer, key, value, issue, deadline=None):
+        if key != "stage":
+            validate(key, value)
         uid = self._log(peer.origin, key, value, "tentativa")
         if self.journal.error:
             raise OSError("Caixa-preta indisponível")
         self._verify(issue)
+        if self.mode != "observer":
+            self._check_guidance()
+            self._validate_time(issue)
+            if self.clock()-self.last > .55:
+                raise Rejected("Lote de controle vencido")
         if key == "stage":
             if self.adapter.stage() != value or self.clock() >= deadline:
                 raise Rejected("Estágio alterado ou autorização expirada")
             self._validate_time(issue)
+        if self.cancel.is_set():
+            raise Rejected("Controle cancelado")
         if key in AXES and value:
             self.axes.add(key)
         try:
@@ -212,6 +318,8 @@ class Authority:
         self.follow[uid] = (peer.origin, key, value, self.clock())
 
     def command(self, peer, message):
+        if isinstance(message, dict) and message.get("action") == "release" and self.owner is peer:
+            self.cancel.set()
         with self.lock:
             self.tick()
             msg = message if isinstance(message, dict) else {}
@@ -235,6 +343,7 @@ class Authority:
                     if self.owner or value is not True or not self.row.get("session"):
                         raise Rejected("Outra aba detém o controle ou falta autorização")
                     self._verify(issue)
+                    self.cancel.clear()
                     self.owner, self.state = peer, ARMED
                     self.reason = "Autorização recebida · falta ativar"
                     self.epoch = secrets.token_hex(16)
@@ -250,6 +359,44 @@ class Authority:
                     self.epoch = secrets.token_hex(16)
                 elif self.state != ACTIVE:
                     raise Rejected("Controle não ativado")
+                elif key == "approve" and self.mode == "observer":
+                    self._verify(issue)
+                    if (not self.preflight or self.row.get("situation") != "pre_launch"
+                            or value is not True or msg.get("checks") != [True]*4
+                            or not all(x is True for x in msg["checks"])):
+                        raise Rejected("NO GO · checklist incompleto")
+                    self.approved = self._identity()
+                    self.reason = "Pré-voo aprovado nesta sessão"
+                elif key == "configure" and self.mode == "observer":
+                    try:
+                        cfg = settings(msg.get("config"))
+                    except ValueError as exc:
+                        raise Rejected("Configuração inválida · "+str(exc)) from exc
+                    if self.row.get("situation") != "pre_launch":
+                        raise Rejected("Parâmetros ajustáveis somente no pré-voo")
+                    self.approved = None
+                    self.preflight = False
+                    self.guide.config = cfg
+                    self.plan = {"block": "Aguardar nova amostra"}
+                    self.guide.pid = Attitude()
+                    self._log(peer.origin, "parameters", cfg, "configurado")
+                elif key == "guide" and self.mode == "observer":
+                    mode = msg.get("mode")
+                    if value is not True or mode not in ("assist", "auto") or self.confirm:
+                        raise Rejected("Autorização de ascensão ausente ou estágio pendente")
+                    self._verify(issue)
+                    self._check_guidance()
+                    self.guide.pid = Attitude()
+                    self.driven = self.plan["ut"]
+                    self.guided_stage = self.row["current_stage"]
+                    self.mode = mode
+                    self.reason = "Assistência de atitude" if mode == "assist" else "Ascensão automática"
+                    self._log(peer.origin, "mode", mode, "autorizado")
+                elif self.mode != "observer" and not (key == "throttle" and self.mode == "assist"):
+                    raise Rejected("Cancele a orientação antes de comandar manualmente")
+                elif not self._go() and (self.row.get("situation") == "pre_launch" or (
+                        self.row.get("vessel") == "ASA Explorer III" and self.row.get("current_stage") in (2,3,4,5))):
+                    raise Rejected("NO GO · falta aprovação do pré-voo")
                 elif key == "prepare":
                     self._verify(issue)
                     stage = self.adapter.stage()
@@ -278,6 +425,8 @@ class Authority:
                     raise OSError("Caixa-preta indisponível")
                 return True
             except Rejected as exc:
+                if self.owner is peer:
+                    self.reason = str(exc)
                 if key == "neutral" and self.owner is peer and self.axes:
                     self._release(FAULT, "Neutralização interrompida")
                 self._log(peer.origin, key, value, "rejeitado", str(exc))
