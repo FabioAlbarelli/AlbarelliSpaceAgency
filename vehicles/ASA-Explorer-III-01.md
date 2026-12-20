@@ -39,3 +39,7 @@ Explorer III Rev. 01, estágio 5 na plataforma. As devoluções da autoridade fo
 ## ASA-011 · 0.3.4.2 · Background Guidance
 
 Explorer III Rev. 01 permanece sem alterações construtivas. A orientação depende de trecho propulsivo autorizado. Disponibilidade e resposta física do SAS para cancelamento local ainda precisam de validação no KSP. [Relatório](../entregas/Codex/background-guidance-v0.3.4.2.md).
+
+## ASA-011 · 0.3.5
+
+A Rev. 01 é a referência da automação de ascensão. Nenhuma mudança de peças ou do arquivo de montagem. Controle experimental até o corte. A descrição de controle manual acima registra o projeto anterior. [Relatório](../entregas/Codex/automated-launch-v0.3.5.md).

@@ -1,6 +1,8 @@
-# ASA Flight Control 0.3.4.2 — Background Guidance
+# ASA Flight Control 0.3.5 — Automated Launch
 
-**Controle manual remoto exige foco.** A ativação manual na plataforma continua sujeita à devolução. Apenas um trecho assistido ou automático confirmado no painel como **Backend** pode prosseguir com a janela minimizada ou em outra aba. A conexão de Pilotagem precisa continuar aberta. SAS ligado observado no KSP, pausa ou perda da conexão encerram a orientação. A potência fica no último ajuste. [Comportamento e contingência](docs/ascent-guidance.md#orientação-em-segundo-plano--0342).
+Em **Pilotagem**, [Executar lançamento](docs/ascent-guidance.md#lançamento-automatizado) autoriza a sequência do Explorer III Rev. 01 na ASA-011 até o corte para apoastro alvo de 100 km. O clique inclui autorização de ignição e separação. O perfil é experimental e a campanha permanece NO GO. Sem circularização, desórbita ou recuperação automática.
+
+**Controle manual remoto exige foco.** A ativação manual na plataforma continua sujeita à devolução. Um lançamento, trecho assistido ou automático confirmado no painel como **Backend** pode prosseguir com a janela minimizada ou em outra aba. A conexão de Pilotagem precisa continuar aberta. SAS ligado observado no KSP, pausa ou perda da conexão encerram a orientação. A potência fica no último ajuste. [Comportamento e contingência](docs/ascent-guidance.md#orientação-em-segundo-plano--0342).
 
 Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
 
@@ -10,7 +12,7 @@ A [Pilotagem](docs/pilotagem.md) identifica a origem e o motivo da devolução. 
 
 ## Orientação de ascensão
 
-[**Pilotagem**](docs/ascent-guidance.md) mostra atitude e potência desejadas e observadas, fases, energia e margem de Δv. O observador inicia sem atuação. Os modos experimentais assistido e automático do Explorer III exigem GO no backend e autorização por trecho propulsivo. Estágios e circularização permanecem manuais. Validação no KSP pendente.
+[**Pilotagem**](docs/ascent-guidance.md) mostra atitude e potência desejadas e observadas, fases, energia e margem de Δv. O observador inicia sem atuação. Os modos experimentais assistido e automático do Explorer III exigem GO no backend e autorização por trecho propulsivo. Nesses modos por trecho, estágios e circularização permanecem manuais. Validação no KSP pendente.
 
 ## Preparação orbital
 
@@ -34,7 +36,7 @@ A seção **Voo** acompanha a coleta ao vivo. O parecer pré-voo exige verifica�
 
 **Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. O comandante confirmou potência, pitch, yaw, roll, SAS e RCS na ASA-005. Estágio e transferência efetiva ainda aguardam validação.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/background-guidance-v0.3.4.2.md).
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/automated-launch-v0.3.5.md).
 
 ## Engenharia e inteligência de missão
 

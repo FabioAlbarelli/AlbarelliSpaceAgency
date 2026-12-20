@@ -29,6 +29,7 @@
 | v0.3.4 | [Ascent Guidance](docs/ascent-guidance.md) | PID e ascensão experimental. [ASA-011](missions/ASA-011.md) aberta após três tentativas. Validação offline, ensaio KSP pendente |
 | v0.3.4.1 | [Control Authority](entregas/Codex/control-authority-v0.3.4.1.md) | Reconexão do monitor e auditoria de liberações. Validação simulada |
 | v0.3.4.2 | [Background Guidance](entregas/Codex/background-guidance-v0.3.4.2.md) | Trecho guiado sob autoridade do backend, cancelamento por SAS e ensaio offline. Validação KSP pendente |
+| v0.3.5 | [Automated Launch](entregas/Codex/automated-launch-v0.3.5.md) | Ascensão até o corte para Ap 100 km. Ensaio offline, validação KSP pendente |
 | A definir | Planejamento de contratos e missões personalizadas | Futuro |
 | v0.4.0 | Controladores matemáticos próprios | Futuro |
 | v0.4.1 | Orientação e navegação | Futuro |

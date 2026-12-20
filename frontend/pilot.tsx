@@ -16,6 +16,7 @@ import { Ascent, type Plan } from "./ascent";
 type CommandValue = number | boolean;
 type Frame = {
   guidance?: Plan; mode?: string; approved?: boolean; preflight?: boolean;
+  launch?: string | null; launch_block?: string;
   telemetry?: Row | null;
   state: string;
   reason: string;
@@ -56,6 +57,7 @@ const titles: Record<string, string> = {
   stage: "Estágio",
   arm: "Armar",
   activate: "Ativar",
+  launch: "Lançamento",
   release: "Liberar",
   prepare: "Preparar estágio",
   throttle: "Potência",
@@ -294,7 +296,15 @@ export function Pilot({ live, online, onGuided }: { live: Live; online: boolean;
         potência e os sistemas mantêm o último ajuste. Confira o jogo ao
         reassumir.
       </p>
-      <Ascent key={String(row.session)+String(row.current_stage)} row={row} active={active}
+      {row.situation === "pre_launch" && row.mission === "ASA-011" && !f?.busy &&
+        <section className="actions">
+          <button className="primary" disabled={!match || f?.launch_block !== "" || f.log_error}
+            onClick={() => send("launch", true, undefined, { session: row.session })}>
+            Executar lançamento
+          </button>
+          <small>{f?.launch_block || "Ao clicar, confirmo o plano de recuperação e autorizo ignição, separação e ascensão até Ap 100 km. Sem circularização."}</small>
+        </section>}
+      <Ascent launch={f?.launch} key={String(row.session)+String(row.current_stage)} row={row} active={active}
         plan={match ? f?.guidance : undefined} mode={f?.mode} approved={match && f?.approved}
         preflight={match && f?.preflight} send={send}/>
       <div className="pilot-grid">

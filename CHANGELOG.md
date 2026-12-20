@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.3.5 — Automated Launch
+
+- [ASA-011](entregas/Codex/automated-launch-v0.3.5.md) com pré-voo automático, uma autorização de ascensão, controle dos dois motores, separação inferior e verificação do corte. Mantidos os modos anteriores.
+- Testes de sequência completa, cancelamento, telemetria antiga, perda de empuxo, estágio incerto e vínculo divergente.
+
 ## 0.3.4.2 — Background Guidance
 
 - [Ensaio ASA-011](entregas/Codex/background-guidance-v0.3.4.2.md). Assistido e automático mantêm o trecho autorizado em segundo plano. Manual devolve ao perder foco.

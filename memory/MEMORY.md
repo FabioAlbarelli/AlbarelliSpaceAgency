@@ -51,3 +51,7 @@ Na v0.3.4 houve três devoluções solicitadas pela mesma conexão na plataforma
 ## ASA-011 · 0.3.4.2 · Background Guidance
 
 Na sessão 68f516c2037746c98994897098fd3043 da 0.3.4.1, o controle manual ativo foi devolvido após 33,708 s por página oculta. O PID já executava no servidor. A 0.3.4.2 separa a renovação guiada do heartbeat manual. [Relatório](../entregas/Codex/background-guidance-v0.3.4.2.md).
+
+## ASA-011 · 0.3.5
+
+O lançamento completo reutiliza o PID e a autoridade em segundo plano. A atualização de inventário após estágio revogava a conexão. Só o próximo estágio solicitado na mesma sessão, conexão e nave preserva a autorização. [Relatório](../entregas/Codex/automated-launch-v0.3.5.md).

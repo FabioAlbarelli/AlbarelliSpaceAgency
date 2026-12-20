@@ -8,6 +8,7 @@ import time
 
 from .actuation import AXES, Actuator, Rejected, validate
 from .command_log import Journal
+from .automated_launch import Launch, ORDER, preflight
 from .guidance import Guidance, settings, Attitude
 from .safety import assess, regressed
 
@@ -75,9 +76,19 @@ class Authority:
         self.driven = self.guided_stage = None
         self.context = {}
         self.info = {}
+        self.launch = None
 
-    def bind(self, adapter, session, info):
+    def expected_link(self, adapter, session, stage):
         with self.lock:
+            return bool(self.launch and stage is not None and stage == self.launch.pending
+                        and session == self.session and adapter.vessel_id == self.adapter.vessel_id
+                        and adapter.conn is self.adapter.conn)
+
+    def bind(self, adapter, session, info, stage=None):
+        with self.lock:
+            if self.expected_link(adapter, session, stage):
+                self.adapter, self.info = adapter, info
+                return
             self.disconnect("Nova conexão de telemetria")
             if session != self.session:
                 self.approved = None
@@ -142,7 +153,12 @@ class Authority:
                 self.plan = {"block": "Dados de orientação inválidos"}
             if self.mode != "observer" and readings.get("sas") is True:
                 self._release(FAULT, SAS_CANCEL, trigger="sas")
-            if self.mode != "observer" and (self.plan.get("block") or self.guided_stage != row.get("current_stage")):
+            if self.launch:
+                try:
+                    self.launch.observe(row.get("current_stage"))
+                except Rejected as exc:
+                    self._release(FAULT, str(exc))
+            elif self.mode != "observer" and (self.plan.get("block") or self.guided_stage != row.get("current_stage")):
                 self._release(FAULT, self.plan.get("block") or "Mudança de estágio")
             self.observed = {k: safe(v) for k, v in readings.items()}
             self.observed.update(stage=safe(row.get("current_stage")), throttle=safe(row.get("throttle")))
@@ -178,6 +194,10 @@ class Authority:
         # Only zero axes actually held by this lease, on its original handle.
         # Never touch throttle, switches, a newly selected vessel or staging.
         origin = self.owner.origin if self.owner else "sistema"
+        if self.launch:
+            self.approved = None
+            self.launch = None
+            reason = "Lançamento · " + reason
         previous = self.mode if self.mode != "observer" else self.state
         self.mode = "observer"
         self.guide.pid = Attitude()
@@ -244,6 +264,8 @@ class Authority:
                         confirm=self.confirm[:2] if mine and self.confirm else None,
                         recent=list(self.journal.recent), log_error=self.journal.error,
                         engines=self.info.get("engines"), mode=self.mode,
+                        launch=self.launch.phase if self.launch else None,
+                        launch_block=preflight(self.row, self.plan, self.preflight, self.info),
                         guidance=self.plan if self.fresh() else None,
                         approved=self._go(), preflight=self.preflight and self.fresh())
 
@@ -272,6 +294,46 @@ class Authority:
         if sas is not False or self.adapter.stage() != stage:
             raise Rejected("SAS desconhecido ou estágio incompatível")
 
+    def _launch_step(self):
+        flight = self.launch
+        if self.approved != self._identity():
+            raise Rejected("Identidade de lançamento alterada")
+        action = flight.step(self.row, self.plan, self.context, self.clock())
+        if action == "guide":
+            self.reason = self.plan["reason"]
+            return False
+        self.driven = self.plan["ut"]
+        if action == "wait":
+            return True
+        if action == "done":
+            self._release(RELEASED, "Corte observado · conferir apoastro")
+            return True
+        if action == "stage":
+            if flight.stage == 5:
+                block = preflight(self.row, self.plan, self.preflight, self.info)
+                if block:
+                    raise Rejected(block)
+            layout = self.adapter.layout()
+            remaining = [item for item in layout if item[0] < flight.stage]
+            if (flight.stage not in (5,4,3) or remaining != list(enumerate(ORDER[:flight.stage]))
+                    or flight.stage == 5 and len(layout) != 5):
+                raise Rejected("Ordem de estágios incompatível")
+            if self.adapter.read("throttle") != 0:
+                raise Rejected("Potência não zerada antes do estágio")
+            self._write(self.owner, "stage", flight.stage, self.last, self.last+.55, transition=True)
+            flight.pending = flight.stage-1
+            flight.phase = f"Aguardando estágio {flight.pending}"
+        else:
+            power = 1. if action == "power" else 0.
+            self._write(self.owner, "throttle", power, self.last, transition=True)
+            flight.cutoff = action == "cut"
+            flight.phase = {"power":"Aguardando empuxo", "idle":"Esgotamento", "cut":"Corte · " + self.plan["reason"]}[action]
+        self.reason = flight.phase
+        self._log(self.owner.origin, "ascent", flight.stage, action, self.reason)
+        self._validate_time(self.last)
+        self.due = flight.deadline = self.clock()+WATCHDOG
+        return True
+
     def drive(self):
         """Watchdog worker. At most one batch per fresh UT. No queued proposals."""
         with self.lock:
@@ -282,6 +344,8 @@ class Authority:
                 if self.last is None or self.clock()-self.last > .55:
                     raise Rejected("Telemetria antiga")
                 if self.driven == self.plan["ut"]:
+                    return
+                if self.launch and self._launch_step():
                     return
                 self._check_guidance()
                 self.driven = self.plan["ut"]
@@ -319,14 +383,19 @@ class Authority:
             raise Rejected(self.reason)
         self._validate_time(issue)
 
-    def _write(self, peer, key, value, issue, deadline=None):
+    def _write(self, peer, key, value, issue, deadline=None, *, transition=False):
         if key != "stage":
             validate(key, value)
         uid = self._log(peer.origin, key, value, "tentativa")
         if self.journal.error:
             raise OSError("Caixa-preta indisponível")
         self._verify(issue)
-        if self.mode != "observer":
+        if transition:
+            if (not self.launch or self.adapter.stage() != self.launch.stage
+                    or self.adapter.read("sas") is not False or self.clock()-self.last > .55):
+                raise Rejected("Transição bloqueada · estágio, SAS ou idade")
+            self._validate_time(issue)
+        elif self.mode != "observer":
             self._check_guidance()
             self._validate_time(issue)
             if self.clock()-self.last > .55:
@@ -380,7 +449,27 @@ class Authority:
                     raise Rejected("Aba, sessão ou sequência inválida")
                 peer.sequence = seq
                 self._validate_time(issue)
-                if key == "arm":
+                if key == "launch":
+                    if (self.owner or value is not True or not self.session or msg.get("session") != self.session
+                            or self.journal.error or self.clock()-self.last > .55):
+                        raise Rejected("Autorização de lançamento inválida")
+                    block = preflight(self.row, self.plan, self.preflight, self.info)
+                    if block:
+                        raise Rejected(block)
+                    self._verify(issue)
+                    if self.adapter.stage() != 5 or self.adapter.read("sas") is not False:
+                        raise Rejected("SAS ou estágio incompatível")
+                    self._validate_time(issue)
+                    self.cancel.clear()
+                    self.owner, self.state, self.mode = peer, ACTIVE, "auto"
+                    self.launch = Launch()
+                    self.approved = self._identity()
+                    self.guide.pid = Attitude()
+                    self.driven = None
+                    self.epoch = secrets.token_hex(16)
+                    self.due = self.clock()+WATCHDOG
+                    self.reason = "Ascensão autorizada · 100 km"
+                elif key == "arm":
                     if self.owner or value is not True or not self.row.get("session"):
                         raise Rejected("Outra aba detém o controle ou falta autorização")
                     self._verify(issue)
@@ -465,12 +554,12 @@ class Authority:
                     validate(key, value)
                     self._write(peer, key, value, issue)
                     return True
-                self._log(peer.origin, key, value, "aceito", self.reason if key in ("arm", "activate") else "")
+                self._log(peer.origin, key, value, "aceito", self.reason if key in ("arm", "activate", "launch") else "")
                 if self.journal.error:
                     raise OSError("Caixa-preta indisponível")
                 return True
             except Rejected as exc:
-                if self.owner is peer:
+                if self.owner is peer or (key == "launch" and not self.owner):
                     self.reason = str(exc)
                 if key == "neutral" and self.owner is peer and self.axes:
                     self._release(FAULT, "Neutralização interrompida")

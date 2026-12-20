@@ -197,8 +197,9 @@ class Guidance:
             reason += " · reduzir por desalinhamento"
         block = ""
         stale = set(str(row.get("stale", "")).split("|"))
-        if gap or stale.intersection(("forward_local","right_local","angular_velocity","apoapsis_altitude",
-                                      "mean_altitude","vertical_speed","speed","dynamic_pressure","horizontal_speed")):
+        out["continuous"] = not gap and stale.isdisjoint(("forward_local","right_local","angular_velocity",
+            "apoapsis_altitude","mean_altitude","vertical_speed","speed","dynamic_pressure","horizontal_speed"))
+        if not out["continuous"]:
             block = "Fluxo descontínuo ou sensores antigos"
         elif electric["level"] in ("CRITICAL","UNKNOWN"):
             block = "Energia crítica ou desconhecida"

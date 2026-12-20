@@ -65,3 +65,39 @@ test("orientação exige GO, autorização e cancelamento", async ({page})=>{
   await page.setViewportSize({width:390,height:844});
   expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("um clique autoriza a ascensão sem armar nem ativar", async ({ page }) => {
+  const row = {session:"pad", mission:"ASA-011", vessel:"ASA Explorer III",
+    revision:"Rev. 01", situation:"pre_launch", current_stage:5, throttle:0};
+  const commands: string[] = [];
+  let block = "Verificando";
+  await page.routeWebSocket("**/api/live", ws => {
+    ws.send(JSON.stringify({seq:1, running:true, recording:true, row, events:[], status:"Teste"}));
+  });
+  await page.routeWebSocket("**/api/pilot", ws => {
+    let mine = false;
+    const send = () => ws.send(JSON.stringify({ticket:"pad", identity:row, ready:true,
+      launch_block:block, launch:mine?"Ignição inferior":null, mode:mine?"auto":"observer",
+      state:mine?"CONTROLE REMOTO ATIVO":"MONITORAMENTO", mine, busy:mine,
+      approved:mine, requested:{}, observed:{stage:5}, recent:[], engines:[]}));
+    send();
+    const timer = setInterval(send,200);
+    ws.onClose(()=>clearInterval(timer));
+    ws.onMessage(raw=>{
+      const cmd = JSON.parse(String(raw));
+      commands.push(cmd.action);
+      mine = cmd.action === "launch" && cmd.session === row.session && cmd.value === true;
+      send();
+    });
+  });
+  await page.goto("/");
+  await page.getByText("Pilotagem",{exact:true}).click();
+  const button=page.getByRole("button",{name:"Executar lançamento"});
+  await expect(button).toBeDisabled();
+  block="";
+  await button.click();
+  await expect(page.getByText(/Lançamento · Ignição inferior/)).toBeVisible();
+  await page.evaluate(()=>window.dispatchEvent(new Event("blur")));
+  await page.getByText("Cancelar e devolver controle").click();
+  await expect.poll(()=>commands).toEqual(["launch","release"]);
+});

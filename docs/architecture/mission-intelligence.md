@@ -48,3 +48,7 @@ Inspections separa o resultado da geração corrente do arquivo histórico. As f
 ## 0.3.4.2 · titular e execução
 
 A aba continua sendo titular exclusiva. O executor de eixos é o backend após a autorização assistida ou automática. O automático também assume potência. A autorização troca a geração dos tickets. A execução progride por UT nova e só um lote concluído pode renovar o prazo guiado de 1,6 s. Heartbeats da interface não o renovam. Sem amostra recente o limite de 550 ms prevalece. O transporte do iniciador usa ping e pong nativos, independentes do agendamento da página. A detecção de desconexão chama lost. A reabertura cria um novo titular potencial, sem recuperar uma autorização anterior. [Matriz de eventos](../ascent-guidance.md#orientação-em-segundo-plano--0342).
+
+## 0.3.5 · lançamento
+
+[Launch](../../src/automated_launch.py) decide a próxima transição por UT. Authority mantém propriedade, escrita, watchdog e diário. A atualização de inventário só conserva a autorização quando o contador esperado chega na mesma conexão kRPC, sessão e veículo. A inspeção histórica não autoriza comandos. O PID e a projeção permanecem em Guidance. [Sequência e limites](../../entregas/Codex/automated-launch-v0.3.5.md).

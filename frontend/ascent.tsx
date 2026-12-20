@@ -8,7 +8,7 @@ export type Plan = {
   energy:{level:string; percent:number; seconds:number; net:number};
 };
 type Props = {
-  plan?:Plan; mode?:string; active:boolean; row:Row; approved?:boolean; preflight?:boolean;
+  launch?:string|null; plan?:Plan; mode?:string; active:boolean; row:Row; approved?:boolean; preflight?:boolean;
   send:(action:string,value?:boolean,confirmation?:string,options?:object)=>void;
 };
 const labels:Record<string,string> = {target:"Apoastro ASL (m)",heading:"Heading (°)",roll:"Roll (°)",
@@ -41,7 +41,7 @@ function Chart({points,angle}:{points:Point[];angle:boolean}){
       <path d={path(angle?"pitch":"throttle")} stroke="#ffbf60" strokeWidth="1.5" fill="none"/>
     </svg></div>
 }
-export function Ascent({plan:p,mode="observer",active,row,approved,preflight,send}:Props){
+export function Ascent({launch,plan:p,mode="observer",active,row,approved,preflight,send}:Props){
   const [choice,choose]=useState("observer"),[checks,set]=useState([false,false,false,false]);
   const [points,plot]=useState<Point[]>([]);
   const guided=mode!=="observer";
@@ -61,8 +61,8 @@ export function Ascent({plan:p,mode="observer",active,row,approved,preflight,sen
         onClick={()=>send("guide",true,undefined,{mode:choice})}>Autorizar {modes[choice]}</button>
       <button className="handoff" disabled={!active} onClick={()=>send("release",undefined,undefined,{trigger:"cancel"})}>Cancelar e devolver controle</button>
     </div>
-    <p>{approved?"GO registrado na sessão":"NO GO · orientação sem autorização"} · Separações e circularização manuais.</p>
-    {row.situation==="pre_launch" && !approved && <div className="requirements">
+    {launch ? <p>Lançamento · {launch} · Ap alvo 100 km</p> : <p>{approved?"GO registrado na sessão":"NO GO · orientação sem autorização"} · Separações e circularização manuais.</p>}
+    {row.situation==="pre_launch" && !launch && !approved && <div className="requirements">
       {["Identificação e descrição","Propelentes e estágios","Trajetória aprovada","Recuperação aprovada"].map((label,i)=>
         <label key={label}><input type="checkbox" checked={checks[i]} onChange={()=>set(checks.map((x,j)=>i===j?!x:x))}/>{label}</label>)}
       <button disabled={!active||!preflight||!checks.every(Boolean)}
@@ -70,8 +70,8 @@ export function Ascent({plan:p,mode="observer",active,row,approved,preflight,sen
       <small>Verificações automáticas · {preflight?"GO":"NO GO ou incompletas"}</small>
     </div>}
     {!p||!c?<p>{p?.block||"Sem orientação ao vivo"}</p>:<>
-      <p><b className="cyan">{phases[p.phase]} · {p.next}</b> · {p.reason}</p>
-      {p.block && <p className="warn">Bloqueio · {p.block}</p>}
+      {!launch && <p><b className="cyan">{phases[p.phase]} · {p.next}</b> · {p.reason}</p>}
+      {!launch && p.block && <p className="warn">Bloqueio · {p.block}</p>}
       <div className="intel-grid">
         <div><small>Desejado / observado · °</small>
           <b>Pitch {fmt(p.pitch)} / {fmt(row.pitch)}</b>

@@ -51,3 +51,7 @@ MET zero e valores constantes com callbacks antigos podem coexistir com UT avan�
 Na plataforma o botão Ativar não equivale a orientação. SAS ligado observado em voo é sinal de cancelamento, condicionado à disponibilidade do sistema. Verificar resposta local e não inferir neutralização pela indicação de SAS. Pausa é uma contingência distinta. [Relatório](../entregas/Codex/background-guidance-v0.3.4.2.md).
 
 Em sessão ativa, o arquivo pode crescer entre a leitura do hash e a contagem. Comparar o mesmo prefixo binário, com tamanho registrado, sem interromper a coleta.
+
+## ASA-011 · 0.3.5
+
+Distinguir contador, massa após descarte e empuxo efetivo. Esgotamento do Reliant não se aplica ao Swivel. O teste completo detectou o indicador persistente após separação. [Relatório](../entregas/Codex/automated-launch-v0.3.5.md).

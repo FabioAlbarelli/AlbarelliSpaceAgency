@@ -38,7 +38,7 @@ Capacidade por resources.max, com hipótese de 50 EC somente para o perfil conhe
 
 O parecer de Voo sozinho não libera comandos. Armamento e ativação precedem o GO do comandante em Pilotagem com quatro confirmações e verificações automáticas normais. Para o Explorer III exige contador 5, massa de 15.000 a 15.500 kg, energia conhecida não crítica e orçamento válido. A aprovação fica ligada a sessão, missão, veículo, revisão e corpo. NO GO bloqueia a atuação remota em pré-lançamento e nos contadores 5 a 2 do Explorer III. O teclado do jogo permanece independente.
 
-Cada trecho propulsivo requer autorização específica após verificação de motor, estágio, empuxo, SAS desligado, comunicação, controle completo e telemetria recente. A troca encerra a orientação. Não há retomada automática. Falta de dados essenciais, pausa, energia crítica, alarme térmico, falha de diário ou vínculo, descida, q acima de 1,7 vezes o limite, erro acima de 30°, roll acima de 45° ou rotação acima de 0,7 rad/s impedem atuação guiada. Idade máxima guiada de 0,55 s, watchdog de 1,6 s. Cancelamento sinaliza interrupção e tenta zerar só os eixos usados. Potência e sistemas permanecem como estavam. Uma RPC em curso pode atrasar a liberação ou impedir confirmação. Perder controle com potência alta exige atenção especial.
+Nos modos por trecho da 0.3.4, cada trecho propulsivo requer autorização específica após verificação de motor, estágio, empuxo, SAS desligado, comunicação, controle completo e telemetria recente. A troca encerra a orientação. Não há retomada automática. Falta de dados essenciais, pausa, energia crítica, alarme térmico, falha de diário ou vínculo, descida, q acima de 1,7 vezes o limite, erro acima de 30°, roll acima de 45° ou rotação acima de 0,7 rad/s impedem atuação guiada. Idade máxima guiada de 0,55 s, watchdog de 1,6 s. Cancelamento sinaliza interrupção e tenta zerar só os eixos usados. Potência e sistemas permanecem como estavam. Uma RPC em curso pode atrasar a liberação ou impedir confirmação. Perder controle com potência alta exige atenção especial.
 
 ## Ensaios pendentes sob o [protocolo ASA](operations/standard-operating-procedures.md)
 
@@ -66,3 +66,14 @@ O [relatório](../entregas/Codex/background-guidance-v0.3.4.2.md) descreve a val
 3. Parar com controle local confirmado. Se o SAS não engatar, a resposta for incerta ou houver risco, aplicar imediatamente [ASA-PAUSA-01](operations/standard-operating-procedures.md) ainda no KSP. Manter a pausa até esclarecer o estado.
 
 Resultado esperado no backend quando o SAS é observado durante o trecho é FALHA com motivo de cancelamento e retirada da autoridade. A confirmação visual do SAS por si só não prova que a RPC foi processada. Após estabilização, a transição KSP → navegador permite auditar a linha de liberação. Uma nova autorização é obrigatória para qualquer retomada remota. Nenhum atalho global, comando de estágio ou alteração dos grupos de ação foi instalado.
+
+## Lançamento automatizado
+
+A partir de 0.3.5, o lançamento completo tem uma autorização própria. O modo por trecho continua encerrando no estágio. A nova sequência só admite ASA-011, Explorer III Rev. 01 em Kerbin, alvo de 100.000 m ASL e rumo 90°. O parecer técnico é recalculado a cada amostra. O clique confirma a decisão humana e a existência de plano de recuperação. O software não verifica a aprovação documental. Uma leitura GO não constitui autorização operacional da campanha.
+
+**ASA-011-AUTO-01 · procedimento futuro em ambiente isolado, sem autorização de execução nesta entrega.** Pré-condições pendentes de aprovação do comandante, plano de recuperação, ensaio local do SAS, pilha e ordem conferidas, plataforma estável, potência zero e controle de contingência disponível.
+
+1. KSP → navegador. Conferir foco, gravação, sessão, veículo e perfil em Pilotagem. Parar se houver divergência ou bloqueio. Não armar o modo manual.
+2. Somente após autorização explícita de ignição e separação, um clique em **Executar lançamento** autoriza os três eventos da ascensão. A ignição pode ocorrer no próximo ciclo. Não repetir em caso de dúvida.
+3. Após confirmação do backend, navegador → KSP. Acompanhar o voo com a página aberta. Resultado esperado é corte com potência e empuxo observados em zero. Parar a sequência no corte e verificar o apoastro real. Não há inserção orbital.
+4. Em divergência, aplicar ASA-011-BG-01 no KSP e ASA-PAUSA-01 se necessário. No navegador permanecem Esc e Cancelar. A devolução de emergência preserva a potência e tenta neutralizar os eixos. Não confundir cancelamento com corte. Perda do canal de Pilotagem, pausa ou falha de telemetria não permitem retomada automática.

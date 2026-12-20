@@ -338,7 +338,7 @@ function App() {
         <div className="heading">
           <div>
             <div className="eyebrow">
-              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.4.2
+              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.5
             </div>
             <h1>
               {

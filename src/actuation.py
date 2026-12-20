@@ -54,6 +54,7 @@ class Actuator(Protocol):
 
     def verify(self) -> bool: ...
     def stage(self) -> int: ...
+    def layout(self) -> list: ...
     def read(self, channel: str) -> float | bool: ...
     def apply(self, channel: str, value: float | bool) -> None: ...
 
@@ -71,6 +72,14 @@ class KspActuator:
         active = self.conn.space_center.active_vessel
         return (active is not None and str(krpc.get_object_id(active)) == self.vessel_id
                 and self.control.state.name == "full")
+
+    def layout(self):
+        staged = []
+        for part in self.vessel.parts.all:
+            index = part.stage
+            if index >= 0:
+                staged.append((index, part.name))
+        return sorted(staged)
 
     def stage(self):
         if self.control.stage_lock:

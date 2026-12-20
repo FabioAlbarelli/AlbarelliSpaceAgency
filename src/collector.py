@@ -66,10 +66,13 @@ class Collector:
         if isinstance(msg, asa.Link):
             self.reader.bind(msg)
             if self.pilot:
-                self.pilot.disconnect("Atualizando vínculo e inventário")
+                adapter = KspActuator(msg.conn, msg.vessel)
+                stage = (msg.metadata or {}).get("current_stage")
+                if not self.pilot.expected_link(adapter, msg.session, stage):
+                    self.pilot.disconnect("Atualizando vínculo e inventário")
                 info = inventory(msg.vessel)
                 self.parts = info["parts"]
-                self.pilot.bind(KspActuator(msg.conn, msg.vessel), msg.session, info)
+                self.pilot.bind(adapter, msg.session, info, stage)
             if self.inspections:
                 self.inspections.bind(msg)
             return

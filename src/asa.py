@@ -21,7 +21,7 @@ if __package__:
 else:
     from actuation import AXES, SWITCHES
 
-VERSION = "0.3.4.2"
+VERSION = "0.3.5"
 ATTITUDE = ["pitch", "heading", "roll"]
 ROOT = Path(__file__).resolve().parents[1]
 HZ = 5
