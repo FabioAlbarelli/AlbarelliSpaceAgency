@@ -28,6 +28,7 @@
 | v0.3.3.1 | [Preparação orbital](docs/orbital-readiness.md) | Inspeção corrigida e orçamento offline. ASA-011 em solo, NO GO. Pendentes validação kRPC, trajetória, retorno e proteção térmica |
 | v0.3.4 | [Ascent Guidance](docs/ascent-guidance.md) | PID e ascensão experimental. [ASA-011](missions/ASA-011.md) aberta após três tentativas. Validação offline, ensaio KSP pendente |
 | v0.3.4.1 | [Control Authority](entregas/Codex/control-authority-v0.3.4.1.md) | Reconexão do monitor e auditoria de liberações. Validação simulada |
+| v0.3.4.2 | [Background Guidance](entregas/Codex/background-guidance-v0.3.4.2.md) | Trecho guiado sob autoridade do backend, cancelamento por SAS e ensaio offline. Validação KSP pendente |
 | A definir | Planejamento de contratos e missões personalizadas | Futuro |
 | v0.4.0 | Controladores matemáticos próprios | Futuro |
 | v0.4.1 | Orientação e navegação | Futuro |

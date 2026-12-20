@@ -46,6 +46,17 @@ test("orientação exige GO, autorização e cancelamento", async ({page})=>{
   await page.getByLabel("Modo de ascensão").selectOption("auto");
   expect(sent).toEqual(["approve"]);
   await page.getByText(/Autorizar Automático/).click();
+  await expect(page.locator(".authority")).toContainText("Backend · Automático");
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("blur"));
+    Object.defineProperty(document,"hidden",{configurable:true,value:true});
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForTimeout(1800);
+  await page.evaluate(() => Reflect.deleteProperty(document,"hidden"));
+  await page.getByText("Voo",{exact:true}).click();
+  await page.getByText(/Orientação ativa/).click();
+  expect(sent).toEqual(["approve","guide"]);
   await expect(page.getByText("Aplicar Pitch")).toBeDisabled();
   await expect(page.locator(".ascent svg[role=img]")).toHaveCount(2);
   await page.getByText("Cancelar e devolver controle").click();

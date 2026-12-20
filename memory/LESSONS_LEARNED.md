@@ -45,3 +45,9 @@ O contador 2 em MET 80,38 não comprovou empuxo até 83,58. A rotação já era 
 ## 20/12/2026 · ASA-011 · 0.3.4.1
 
 MET zero e valores constantes com callbacks antigos podem coexistir com UT avançando. Verificar a cadência das linhas, a conexão titular e a decisão do backend separadamente. GO automático não implica aprovação do comandante. [Relatório](../entregas/Codex/control-authority-v0.3.4.1.md).
+
+## ASA-011 · 0.3.4.2 · Background Guidance
+
+Na plataforma o botão Ativar não equivale a orientação. SAS ligado observado em voo é sinal de cancelamento, condicionado à disponibilidade do sistema. Verificar resposta local e não inferir neutralização pela indicação de SAS. Pausa é uma contingência distinta. [Relatório](../entregas/Codex/background-guidance-v0.3.4.2.md).
+
+Em sessão ativa, o arquivo pode crescer entre a leitura do hash e a contagem. Comparar o mesmo prefixo binário, com tamanho registrado, sem interromper a coleta.

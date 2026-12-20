@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.3.4.2 — Background Guidance
+
+- [Ensaio ASA-011](entregas/Codex/background-guidance-v0.3.4.2.md). Assistido e automático mantêm o trecho autorizado em segundo plano. Manual devolve ao perder foco.
+- Watchdog de execução independente do JavaScript e ping nativo do transporte. SAS observado no KSP cancela a orientação. Pausa, fechamento do canal e perda de dados revogam sem retomada automática.
+- Diário distingue entrada no modo guiado, modo anterior e causa de saída. Proteção contra registro duplicado de revogação durante escrita.
+
 ## 0.3.4.1 — 20/12/2026
 
 - [Control Authority](entregas/Codex/control-authority-v0.3.4.1.md) corrige a devolução provocada pela queda isolada do monitor. Preserva exclusividade, watchdog e limites de idade.

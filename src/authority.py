@@ -1,4 +1,4 @@
-"""One short-lived manual lease. Never retain instructions for later execution."""
+"""Exclusive manual or backend-guided lease. Never retain instructions for later execution."""
 from collections import deque
 from dataclasses import dataclass, field
 import math
@@ -24,6 +24,7 @@ CLIENT_RELEASES = {
     "button": ("voluntary", "Botão Liberar ao jogador"),
     "escape": ("voluntary", "Tecla Esc"),
     "cancel": ("voluntary", "Cancelamento na orientação de ascensão"),
+    "blur": ("automatic", "Janela manual sem foco"),
     "hidden": ("automatic", "Página oculta"),
     "pagehide": ("automatic", "Saída da página"),
     "unmount": ("automatic", "Saída de Pilotagem"),
@@ -33,6 +34,7 @@ CLIENT_RELEASES = {
     "timeout": ("automatic", "Sem resposta de Pilotagem por mais de 1,1 s"),
 }
 KINDS = {"voluntary": "Voluntária", "automatic": "Automática", "unknown": "Origem indeterminada"}
+SAS_CANCEL = "SAS ligado no KSP · orientação cancelada"
 
 
 def safe(value):
@@ -138,6 +140,8 @@ class Authority:
             except (ArithmeticError, ValueError, KeyError, TypeError):
                 self.approved = None
                 self.plan = {"block": "Dados de orientação inválidos"}
+            if self.mode != "observer" and readings.get("sas") is True:
+                self._release(FAULT, SAS_CANCEL, trigger="sas")
             if self.mode != "observer" and (self.plan.get("block") or self.guided_stage != row.get("current_stage")):
                 self._release(FAULT, self.plan.get("block") or "Mudança de estágio")
             self.observed = {k: safe(v) for k, v in readings.items()}
@@ -174,6 +178,7 @@ class Authority:
         # Only zero axes actually held by this lease, on its original handle.
         # Never touch throttle, switches, a newly selected vessel or staging.
         origin = self.owner.origin if self.owner else "sistema"
+        previous = self.mode if self.mode != "observer" else self.state
         self.mode = "observer"
         self.guide.pid = Attitude()
         self.owner, self.confirm = None, None
@@ -194,7 +199,7 @@ class Authority:
         if failures:
             state = FAULT
             reason += " · neutro não confirmado em " + ", ".join(failures)
-        reason = KINDS[kind] + " · " + reason
+        reason = f"{KINDS[kind]} · {previous} → jogador · {reason}"
         self.state, self.reason = state, reason
         self._log(origin, "release", None, state, reason, release_kind=kind, trigger=trigger)
 
@@ -212,7 +217,7 @@ class Authority:
         with self.lock:
             if self.owner:
                 if self.clock() >= self.due:
-                    self._release(FAULT, "Watchdog · comunicação interrompida")
+                    self._release(FAULT, "Watchdog · " + ("comunicação interrompida" if self.mode == "observer" else "ciclo guiado expirado"))
                 elif not self.fresh():
                     self._release(FAULT, "Telemetria sem atualização")
                 elif self.journal.error:
@@ -259,8 +264,13 @@ class Authority:
         names = {p.get("name") for p in self.info.get("parts") or []}
         if {4:"liquidEngine.v2", 2:"liquidEngine2.v2"}.get(stage) not in names:
             raise Rejected("Motor incompatível com o estágio")
-        if self.adapter.read("sas") is not False or self.adapter.stage() != stage:
-            raise Rejected("SAS ou estágio incompatível")
+        sas = self.adapter.read("sas")
+        if sas is True:
+            if self.mode != "observer":
+                self._release(FAULT, SAS_CANCEL, trigger="sas")
+            raise Rejected("SAS ligado no KSP")
+        if sas is not False or self.adapter.stage() != stage:
+            raise Rejected("SAS desconhecido ou estágio incompatível")
 
     def drive(self):
         """Watchdog worker. At most one batch per fresh UT. No queued proposals."""
@@ -288,8 +298,13 @@ class Authority:
                     return
                 for key in AXES:
                     self._write(self.owner, key, self.plan["axes"][key], self.last)
+                # Only a completed, current batch can renew backend authority.
+                self._validate_time(self.last)
+                self.due = self.clock()+WATCHDOG
             except Exception as exc:
-                self._release(FAULT, str(exc) if isinstance(exc, Rejected) else "Falha de orientação · "+type(exc).__name__)
+                # A direct SAS or vessel check may already have revoked the lease.
+                if self.owner:
+                    self._release(FAULT, str(exc) if isinstance(exc, Rejected) else "Falha de orientação · "+type(exc).__name__)
 
     def _validate_time(self, issue):
         if self.clock()-issue > TTL or not self.fresh() or (
@@ -377,7 +392,8 @@ class Authority:
                 elif self.owner is not peer:
                     raise Rejected("Aba sem autoridade")
                 elif key == "heartbeat":
-                    self.due = self.clock()+WATCHDOG
+                    if self.mode == "observer":
+                        self.due = self.clock()+WATCHDOG
                     return True
                 elif key == "activate" and self.state == ARMED and value is True:
                     self._verify(issue)
@@ -415,9 +431,12 @@ class Authority:
                     self.guide.pid = Attitude()
                     self.driven = self.plan["ut"]
                     self.guided_stage = self.row["current_stage"]
+                    self._validate_time(issue)
                     self.mode = mode
+                    self.epoch = secrets.token_hex(16)
+                    self.due = self.clock()+WATCHDOG
                     self.reason = "Assistência de atitude" if mode == "assist" else "Ascensão automática"
-                    self._log(peer.origin, "mode", mode, "autorizado")
+                    self._log(peer.origin, "mode", mode, "autorizado", "Manual → backend · " + self.reason)
                 elif self.mode != "observer" and not (key == "throttle" and self.mode == "assist"):
                     raise Rejected("Cancele a orientação antes de comandar manualmente")
                 elif not self._go() and (self.row.get("situation") == "pre_launch" or (
@@ -446,7 +465,7 @@ class Authority:
                     validate(key, value)
                     self._write(peer, key, value, issue)
                     return True
-                self._log(peer.origin, key, value, "aceito")
+                self._log(peer.origin, key, value, "aceito", self.reason if key in ("arm", "activate") else "")
                 if self.journal.error:
                     raise OSError("Caixa-preta indisponível")
                 return True

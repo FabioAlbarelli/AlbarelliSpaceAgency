@@ -47,3 +47,7 @@ Retificação do comandante. ASA-007 solo sem CSV atribuído. ASA-008 guiada (68
 ## 20/12/2026 · ASA-011 · 0.3.4.1
 
 Na v0.3.4 houve três devoluções solicitadas pela mesma conexão na plataforma. O gatilho individual é desconhecido. A queda isolada do monitor reproduziu a falha em bancada. Dados e campanha preservados. [Relatório](../entregas/Codex/control-authority-v0.3.4.1.md).
+
+## ASA-011 · 0.3.4.2 · Background Guidance
+
+Na sessão 68f516c2037746c98994897098fd3043 da 0.3.4.1, o controle manual ativo foi devolvido após 33,708 s por página oculta. O PID já executava no servidor. A 0.3.4.2 separa a renovação guiada do heartbeat manual. [Relatório](../entregas/Codex/background-guidance-v0.3.4.2.md).

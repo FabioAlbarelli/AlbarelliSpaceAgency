@@ -44,3 +44,9 @@ Isolar propostas determinísticas de autoridade e transporte. Vincular aprovaç�
 ## 20/12/2026 · canais independentes
 
 Injetar a queda de cada canal separadamente com os demais saudáveis. Distinguir ausência da visualização de perda da fonte. Exigir identidade, titularidade e frescor na via alternativa. Testar permanência em tempo real e expiração com relógio controlado. Registrar código permitido, classe e motivo no ponto único de revogação. Preservar a saída segura de clientes antigos sem inventar autoria.
+
+## 0.3.4.2 · supervisão de tarefas contínuas
+
+Separar a titularidade da conexão, o progresso do executor e a idade da fonte. Renovar o prazo do executor por trabalho válido concluído. Verificar a implementação efetiva de ping do servidor e testar com o relógio da página parado. Exercitar perda de transporte, cancelamento entre escritas, liberação única e retomada explícita. Em testes de navegador, criar contexto explícito para múltiplas abas e aguardar a transição de componentes antes de selecionar modos.
+
+Medir a revogação efetiva quando o cliente deixa de ler. Um timeout de ping curto pode ser seguido por uma espera longa de fechamento. Testar esse intervalo ponta a ponta e repetir a medição ao trocar a biblioteca de transporte. Evitar saturar a máquina de ensaio com várias regressões simultâneas ao medir prazos curtos.

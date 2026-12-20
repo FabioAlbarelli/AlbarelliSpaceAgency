@@ -126,6 +126,52 @@ class GuidanceLease(unittest.TestCase):
         self.a.sample(sample(.4),{},INFO)
         self.a.drive()
 
+    def test_background_without_browser_heartbeat(self):
+        for mode in ("auto", "assist"):
+            with self.subTest(mode=mode):
+                self.setUp()
+                self.start(mode)
+                for i in range(1, 1502):
+                    self.t = i / 5
+                    self.a.sample(sample(.4 + self.t), {}, INFO)
+                    self.a.drive()
+                    self.assertIs(self.a.owner, self.tab)
+                    self.assertEqual(self.a.mode, mode)
+                self.assertEqual("throttle" in dict(self.sim.sent), mode == "auto")
+                self.a.lost(Peer())
+                self.assertIs(self.a.owner, self.tab)
+                self.a.lost(self.tab)
+                self.assertIsNone(self.a.owner)
+                self.assertIn(mode, self.a.reason)
+                self.assertIn("Canal", self.a.reason)
+                self.assertEqual(self.sim.values["yaw"], 0)
+
+    def test_browser_cannot_keep_stalled_controller_alive(self):
+        self.start()
+        due = self.a.due
+        for i in range(1, 8):
+            self.t = i / 5
+            self.a.sample(sample(.4+self.t), {}, INFO)
+            self.assertTrue(self.send("heartbeat"))
+            self.assertEqual(self.a.due, due)
+        self.t = 1.61
+        self.a.drive()
+        self.assertIsNone(self.a.owner)
+        self.assertIn("Watchdog", self.a.reason)
+
+    def test_sas_sample_latches_even_if_direct_read_has_not_updated(self):
+        self.start()
+        self.a.sample(sample(.6), {"sas": True}, INFO)
+        self.assertIsNone(self.a.owner)
+        self.assertEqual(self.a.journal.recent[0]["trigger"], "sas")
+        count = len(self.sim.sent)
+        self.a.sample(sample(.8), {"sas": False}, INFO)
+        self.a.drive()
+        self.assertEqual(len(self.sim.sent), count)
+        self.assertTrue(self.send("arm"))
+        self.assertTrue(self.send("activate"))
+        self.assertEqual(self.a.mode, "observer")
+
     def test_no_go(self):
         self.assertFalse(self.send("approve",checks=[True,True,True,False]))
         self.a.sample(sample(.2),{},INFO)
@@ -153,6 +199,27 @@ class GuidanceLease(unittest.TestCase):
         self.a.sample(sample(.6),{},INFO)
         self.a.drive()
         self.assertEqual(self.a.state,FAULT)
+        releases = [r for r in self.a.journal.recent if r["command"] == "release"]
+        self.assertEqual([r["trigger"] for r in releases], ["sas"])
+
+    def test_assist_power_rechecks_sas_between_frames(self):
+        self.start("assist")
+        self.sim.values["sas"] = True
+        self.assertFalse(self.a.command(self.tab, dict(action="throttle", value=.7,
+            ticket=self.a.view(self.tab)["ticket"], seq=self.tab.sequence+1)))
+        self.assertIsNone(self.a.owner)
+        self.assertNotIn("throttle", dict(self.sim.sent))
+        self.assertIn("SAS", self.a.reason)
+
+    def test_pause_during_batch_only_one_release(self):
+        self.start()
+        self.sim.paused = True
+        self.a.sample(sample(.6), {}, INFO)
+        self.a.drive()
+        releases = [r for r in self.a.journal.recent if r["command"] == "release"]
+        self.assertEqual(len(releases), 1)
+        self.assertIn("auto", releases[0]["reason"])
+        self.assertIn("pausa", releases[0]["reason"])
 
     def test_cutoff(self):
         self.start()

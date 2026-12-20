@@ -70,6 +70,10 @@ function display(value: unknown, key: string) {
   return key === "stage" ? String(value) : fmt(value);
 }
 
+function isGuided(f: Frame | null) {
+  return !!f?.mine && (f.mode === "assist" || f.mode === "auto");
+}
+
 function usePilot() {
   const [frame, set] = useState<Frame | null>(null);
   const socket = useRef<WebSocket | null>(null);
@@ -126,7 +130,10 @@ function usePilot() {
       }
     }
     function hidden() {
-      if (document.hidden) release("hidden");
+      if (document.hidden && !isGuided(last.current)) release("hidden");
+    }
+    function blur() {
+      if (!isGuided(last.current)) release("blur");
     }
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") release("escape");
@@ -136,7 +143,7 @@ function usePilot() {
     const heartbeat = setInterval(() => {
       const f = last.current,
         ws = socket.current;
-      if (!ws) return;
+      if (!ws || isGuided(f)) return;
       if (performance.now() - received > 1100) {
         release("timeout");
         ws.close();
@@ -156,6 +163,7 @@ function usePilot() {
         );
       }
     }, 350);
+    window.addEventListener("blur", blur);
     window.addEventListener("keydown", escape);
     document.addEventListener("visibilitychange", hidden);
     window.addEventListener("pagehide", pageHide);
@@ -165,6 +173,7 @@ function usePilot() {
       socket.current?.close();
       clearInterval(heartbeat);
       clearTimeout(timer);
+      window.removeEventListener("blur", blur);
       window.removeEventListener("keydown", escape);
       document.removeEventListener("visibilitychange", hidden);
       window.removeEventListener("pagehide", pageHide);
@@ -181,8 +190,10 @@ function engineValues(r: Row) {
   }
 }
 
-export function Pilot({ live, online }: { live: Live; online: boolean }) {
+export function Pilot({ live, online, onGuided }: { live: Live; online: boolean; onGuided: (active: boolean) => void }) {
   const { frame: f, send } = usePilot();
+  const guided = isGuided(f);
+  useEffect(() => onGuided(guided), [guided, onGuided]);
   const monitored = live.running && live.row ? live.row : null;
   const same = !!monitored?.session && monitored.session === f?.identity.session;
   const backup = !online && same && f?.mine && f.ready &&
@@ -191,8 +202,8 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
   const match = same && f?.ready && (online ? live.recording : !!backup);
   const fault = !same ? "session" : online ? (!live.recording && "recording") : (!backup && "monitor");
   useEffect(() => {
-    if (f?.mine && fault) send("release", undefined, undefined, { trigger: fault });
-  }, [fault, f?.mine]);
+    if (f?.mine && !guided && fault) send("release", undefined, undefined, { trigger: fault });
+  }, [fault, f?.mine, guided]);
   const mine = !!f?.mine;
   const active = !!match && mine && f?.state === "CONTROLE REMOTO ATIVO";
   const needsGO = row.situation === "pre_launch" || (row.vessel === "ASA Explorer III" && Number(row.current_stage) >= 2);
@@ -233,6 +244,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
             {f?.state || "SEM COMUNICAÇÃO"}
           </strong>
           <small role="status">{status}</small>
+          {guided && <small className="warn">Backend · {f?.mode === "auto" ? "Automático" : "Assistido"} · SAS ligado no KSP cancela</small>}
           {backup && <small className="warn">Monitor reconectando · dados de Pilotagem</small>}
         </div>
         <div className="target">

@@ -35,3 +35,7 @@ As [dez inspeções da 0.3.3.1](../entregas/Codex/ascent-guidance-v0.3.4.md) con
 ## 20/12/2026 · ASA-011 · 0.3.4.1
 
 Explorer III Rev. 01, estágio 5 na plataforma. As devoluções da autoridade foram investigadas no software, sem mudança de peças, revisão ou descrição. Validação física pendente. [Relatório](../entregas/Codex/control-authority-v0.3.4.1.md).
+
+## ASA-011 · 0.3.4.2 · Background Guidance
+
+Explorer III Rev. 01 permanece sem alterações construtivas. A orientação depende de trecho propulsivo autorizado. Disponibilidade e resposta física do SAS para cancelamento local ainda precisam de validação no KSP. [Relatório](../entregas/Codex/background-guidance-v0.3.4.2.md).

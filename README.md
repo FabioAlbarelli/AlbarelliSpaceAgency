@@ -1,4 +1,6 @@
-# ASA Flight Control 0.3.4.1 — Control Authority
+# ASA Flight Control 0.3.4.2 — Background Guidance
+
+**Controle manual remoto exige foco.** A ativação manual na plataforma continua sujeita à devolução. Apenas um trecho assistido ou automático confirmado no painel como **Backend** pode prosseguir com a janela minimizada ou em outra aba. A conexão de Pilotagem precisa continuar aberta. SAS ligado observado no KSP, pausa ou perda da conexão encerram a orientação. A potência fica no último ajuste. [Comportamento e contingência](docs/ascent-guidance.md#orientação-em-segundo-plano--0342).
 
 Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
 
@@ -32,7 +34,7 @@ A seção **Voo** acompanha a coleta ao vivo. O parecer pré-voo exige verifica�
 
 **Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. O comandante confirmou potência, pitch, yaw, roll, SAS e RCS na ASA-005. Estágio e transferência efetiva ainda aguardam validação.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/control-authority-v0.3.4.1.md).
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/background-guidance-v0.3.4.2.md).
 
 ## Engenharia e inteligência de missão
 

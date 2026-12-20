@@ -130,6 +130,8 @@ test("autoridade e condições em conexão simulada", async ({ page }, info) => 
   };
   await rearm();
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect.poll(() => actions.at(-1).trigger).toBe("blur");
+  await rearm();
   await page.keyboard.press("Shift");
   await page.getByText(/Liberar ao jogador/).click();
   await expect.poll(() => actions.at(-1).trigger).toBe("button");

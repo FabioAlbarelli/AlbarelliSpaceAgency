@@ -45,3 +45,24 @@ Cada trecho propulsivo requer autorização específica após verificação de m
 **ASA-011-OBS-01 · KSP → navegador → KSP.** Pré-condições de cena de voo já aberta na plataforma, comandante presente, coleta passiva autorizada e sem atuação. 1. Conferir foco, veículo, revisão, estágio, EC e empuxo no KSP. 2. Mudar ao navegador e comparar a mesma sessão em Voo e Pilotagem, observador, gráficos, NO GO e leituras de energia. 3. Voltar ao KSP e conferir estado inalterado. Esperado e parada em concordância sem comandos. Em divergência manter controle local, registrar UT e interromper o ensaio.
 
 **ASA-011-CTRL-02 · futuro ensaio isolado no KSP → navegador → KSP.** Pré-condições ainda não atendidas. Exige ambiente descartável separado da campanha, validação passiva, autorização específica do comandante, planos aprovados, GO técnico e humano registrado no solo e trecho propulsivo previamente estabelecido por procedimento independente. 1. No KSP confirmar foco, estágio, empuxo, SAS desligado, energia, margem e prontidão para retomada. 2. Mudar ao navegador, conferir identidade e frescor, armar e ativar, autorizar apenas o modo e trecho aprovados. Comparar sinais, amortecimento, erros e resposta, começando pelo assistido. 3. Cancelar e devolver controle. 4. Voltar ao KSP e confirmar autoridade manual, eixos e potência. Parar na confirmação ou antes de qualquer transição de estágio. Em divergência cancelar imediatamente, priorizar controle local e aplicar ASA-PAUSA-01 se necessário. Um ensaio automático posterior requer nova autorização e comparação independente entre corte, empuxo observado, apoastro e margem. Nenhum lançamento está autorizado por este documento.
+
+## Orientação em segundo plano · 0.3.4.2
+
+O [relatório](../entregas/Codex/background-guidance-v0.3.4.2.md) descreve a validação simulada. A conexão de Pilotagem conserva a exclusividade e o direito de cancelar. A autorização do trecho exige GO válido e confirmação do backend em voo propulsivo. Antes dessa confirmação valem as regras manuais. Um trecho não atravessa mudança de estágio.
+
+| Evento | Manual remoto armado ou ativo | Assistido ou automático confirmado |
+|---|---|---|
+| Perda de foco, outra aba, minimização, outra seção do painel | Solicita devolução | Prossegue sob supervisão do backend |
+| Temporizadores JavaScript suspensos | Expira sem heartbeat | Independente de temporizadores JavaScript |
+| Queda isolada de /api/live | Requer amostra alternativa válida da mesma sessão | A autoridade verifica a fonte diretamente |
+| Fechamento da página, recarga, perda de /api/pilot ou descarte da aba | Devolve ao detectar | Devolve ao detectar |
+| Pausa observada, perda kRPC ou amostras vencidas | Revoga | Revoga |
+| SAS ligado | Não é comando de devolução manual | Encerra o trecho e bloqueia nova orientação enquanto ligado |
+
+**ASA-011-BG-01 · cancelamento local em futuro ensaio autorizado · KSP.** Pré-condições de ensaio ainda pendentes. Veículo e fase conferidos, ambiente isolado, foco no KSP, tripulação protegida, SAS disponível e previamente testado, desligado e com energia e controle suficientes. Trecho guiado já autorizado e confirmado. Este bloco não autoriza lançamento.
+
+1. No KSP, acionar o SAS pelo controle configurado e confirmar o indicador ligado. Manter ligado para permitir leitura. Não alternar repetidamente.
+2. Conferir a resposta local dos eixos e a potência. O ASA tenta neutralizar somente os eixos utilizados. O SAS pode continuar atuando. A potência não é cortada pela devolução.
+3. Parar com controle local confirmado. Se o SAS não engatar, a resposta for incerta ou houver risco, aplicar imediatamente [ASA-PAUSA-01](operations/standard-operating-procedures.md) ainda no KSP. Manter a pausa até esclarecer o estado.
+
+Resultado esperado no backend quando o SAS é observado durante o trecho é FALHA com motivo de cancelamento e retirada da autoridade. A confirmação visual do SAS por si só não prova que a RPC foi processada. Após estabilização, a transição KSP → navegador permite auditar a linha de liberação. Uma nova autorização é obrigatória para qualquer retomada remota. Nenhum atalho global, comando de estágio ou alteração dos grupos de ação foi instalado.

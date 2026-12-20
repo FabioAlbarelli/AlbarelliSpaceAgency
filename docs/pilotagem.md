@@ -2,7 +2,9 @@
 
 O ASA inicia em **MONITORAMENTO**. Abrir a página, conectar o coletor e reproduzir histórico não enviam comandos. A CLI permanece passiva. O jogador mantém acesso aos comandos do jogo.
 
-## Autoridade e diagnóstico · 0.3.4.1
+## Autoridade e diagnóstico · 0.3.4.2
+
+As regras de foco e heartbeat abaixo aplicam-se ao controle manual remoto, inclusive armado. Assistido e automático seguem o [regime de orientação em segundo plano](ascent-guidance.md#orientação-em-segundo-plano--0342). Ativação manual e GO isoladamente não transferem a execução ao controlador. O estado global ATIVO é acompanhado do modo do backend. O aviso em outras seções do Mission Control permite retornar ao painel. Esc na página continua solicitando a devolução.
 
 O canal /api/live alimenta o monitor. O canal /api/pilot mantém sua própria presença e fornece telemetry à conexão titular enquanto a amostra estiver válida. Durante a reconexão do monitor, Pilotagem indica a fonte alternativa. A sessão precisa coincidir com a última sessão monitorada. Essa via não permite armar uma nova aba. Gravação explicitamente inativa, divergência de sessão ou falta de dados alternativos na desconexão solicitam devolução. A interrupção de /api/pilot continua revogando a autoridade. Não há reativação automática.
 
@@ -14,7 +16,7 @@ O estado e a tabela de Pilotagem mostram reason. No diário local, cada devoluç
 2. **Armar controle** reserva uma única conexão em **CONTROLE REMOTO ARMADO**. **Ativar controle** habilita envios em **CONTROLE REMOTO ATIVO**. Nenhuma dessas duas etapas move os controles.
 3. Os cursores preparam valores. Use Aplicar para enviar. Os cinco atalhos de potência enviam imediatamente. Um eixo aplicado continua solicitado até nova entrada ou liberação. **Neutralizar os três eixos** aplica zero sequencialmente. Cada sistema tem comando independente.
 4. Preparar estágio gera uma confirmação individual válida por seis segundos. Confira a transição. Confirmar consome a autorização, verifica novamente estágio e bloqueio e solicita uma única ação. O ASA libera o controle após o envio. Mesmo uma única ação pode ativar várias peças. Diante de resultado incerto confira o jogo antes de qualquer nova ação.
-5. **Liberar ao jogador** ou Esc na página devolve a autoridade e indica **CONTROLE LIBERADO AO JOGADOR**. Sair da aba Pilotagem ou ocultar a página solicita liberação. A coleta continua. Em **FALHA** reassuma no jogo. Verifique o motivo e os comandos observados antes de armar novamente.
+5. **Liberar ao jogador** ou Esc na página devolve a autoridade e indica **CONTROLE LIBERADO AO JOGADOR**. Em manual, a saída de Pilotagem, a perda de foco da janela ou a ocultação da página solicitam liberação. A coleta continua. Em **FALHA** reassuma no jogo. Verifique o motivo e os comandos observados antes de armar novamente.
 
 **Potência e sistemas ficam no último ajuste do simulador.** Não há corte nem restauração automática. A liberação tenta zerar apenas os eixos ainda comandados pelo ASA no objeto original. A contribuição do jogador, trim e SAS pode permanecer. Comunicação interrompida, processo morto ou chamada bloqueada podem atrasar ou impedir o neutro. Não há garantia de tempo real nem possibilidade de desfazer uma chamada já enviada. Nenhuma falha dispara estágio.
 

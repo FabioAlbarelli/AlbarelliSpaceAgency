@@ -16,6 +16,7 @@ import uvicorn
 from . import asa
 from .collector import exclusive
 from .web import create_app
+from .pilot_socket import SOCKET_OPTIONS
 
 HOST = "127.0.0.1"
 RUNTIME = asa.ROOT/".asa-runtime"
@@ -80,7 +81,7 @@ def serve(port, browse, fallback=False):
 
             app = create_app(token=token, shutdown=shutdown)
             server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=port, access_log=False,
-                                                    proxy_headers=False, ws="websockets-sansio"))
+                                                    proxy_headers=False, **SOCKET_OPTIONS))
             STATE.write_text(json.dumps(dict(port=port, token=token)))
 
             def wait_ready():

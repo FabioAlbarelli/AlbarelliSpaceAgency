@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from src.asa import VERSION
 from src.authority import Authority, ACTIVE, RELEASED
-from src.pilot_socket import serve_pilot, watchdog
+from src.pilot_socket import SOCKET_OPTIONS, serve_pilot, watchdog
 from tests.test_authority import Sim
 from tests.test_guidance import sample, INFO
 
@@ -60,7 +60,7 @@ async def main(data):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         url = f"http://127.0.0.1:{sock.getsockname()[1]}"
-        server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+        server = uvicorn.Server(uvicorn.Config(app, log_level="error", **SOCKET_OPTIONS))
         task = asyncio.create_task(server.serve(sockets=[sock]))
         workers = [asyncio.create_task(job) for job in (feed(), watchdog(pilot))]
         try:
@@ -69,7 +69,7 @@ async def main(data):
             run = await asyncio.to_thread(subprocess.run, ["node", "-e", BROWSER, url],
                                           cwd="frontend", timeout=345)
             print("seconds", time.monotonic()-start, "frames", frames, "drops", drops,
-                  "reason", pilot.reason, "writes", sim.sent)
+                  "reason", ascii(pilot.reason), "writes", sim.sent)
             run.check_returncode()
             assert drops >= 10 and not sim.sent and pilot.state == RELEASED
             assert [r["command"] for r in reversed(pilot.journal.recent)] == [

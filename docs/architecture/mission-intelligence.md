@@ -44,3 +44,7 @@ Inspections separa o resultado da geração corrente do arquivo histórico. As f
 ## 0.3.4 · orientação experimental
 
 [Guidance](../ascent-guidance.md) calcula propostas vetoriais e margem de energia a partir da telemetria, sem acesso ao adaptador. A autoridade exclusiva do backend valida o GO, vínculo, envelope, modo e cancelamento. O ciclo de watchdog aplica apenas propostas atuais autorizadas. O contexto passivo continua fora da gravação. Replays e simulação usam a mesma lógica pura sem conexão com o jogo.
+
+## 0.3.4.2 · titular e execução
+
+A aba continua sendo titular exclusiva. O executor de eixos é o backend após a autorização assistida ou automática. O automático também assume potência. A autorização troca a geração dos tickets. A execução progride por UT nova e só um lote concluído pode renovar o prazo guiado de 1,6 s. Heartbeats da interface não o renovam. Sem amostra recente o limite de 550 ms prevalece. O transporte do iniciador usa ping e pong nativos, independentes do agendamento da página. A detecção de desconexão chama lost. A reabertura cria um novo titular potencial, sem recuperar uma autorização anterior. [Matriz de eventos](../ascent-guidance.md#orientação-em-segundo-plano--0342).

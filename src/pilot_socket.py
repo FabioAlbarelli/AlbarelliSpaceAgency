@@ -3,7 +3,20 @@ import asyncio
 import json
 
 from fastapi import WebSocket, WebSocketDisconnect
+from uvicorn.protocols.websockets.websockets_impl import WebSocketProtocol
+
 from .authority import Peer
+
+
+class SupervisedSocket(WebSocketProtocol):
+    """Bound the close handshake after a missing native pong on loopback."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.close_timeout = .05
+
+
+SOCKET_OPTIONS = dict(ws=SupervisedSocket, ws_ping_interval=.3, ws_ping_timeout=.9)
 
 
 async def watchdog(pilot):

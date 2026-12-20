@@ -141,6 +141,7 @@ function App() {
     [balances, updateBalances] = useState<string[]>([]),
     [loading, busy] = useState(false);
   const { online, live, samples } = useLink();
+  const [guided, setGuided] = useState(false);
   const active = live.running;
   const old = useRef(false);
   const file = lib.docs.find((d) => d.id === doc);
@@ -337,7 +338,7 @@ function App() {
         <div className="heading">
           <div>
             <div className="eyebrow">
-              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.4.1
+              ASA FLIGHT CONTROL &nbsp; / &nbsp; 0.3.4.2
             </div>
             <h1>
               {
@@ -725,7 +726,12 @@ function App() {
             <Conditions live={live} online={online} />
           </>
         )}
-        {tab === 4 && <Pilot live={live} online={online} />}
+        {guided && tab !== 4 && <button className="handoff" onClick={() => go(4)}>
+          Orientação ativa · Pilotagem / Esc para cancelar
+        </button>}
+        {(tab === 4 || guided) && <div hidden={tab !== 4}>
+          <Pilot live={live} online={online} onGuided={setGuided} />
+        </div>}
       </main>
     </>
   );
