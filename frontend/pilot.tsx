@@ -16,6 +16,7 @@ import { Ascent, type Plan } from "./ascent";
 type CommandValue = number | boolean;
 type Frame = {
   guidance?: Plan; mode?: string; approved?: boolean; preflight?: boolean;
+  telemetry?: Row | null;
   state: string;
   reason: string;
   ready: boolean;
@@ -69,7 +70,7 @@ function display(value: unknown, key: string) {
   return key === "stage" ? String(value) : fmt(value);
 }
 
-function usePilot(healthy: boolean) {
+function usePilot() {
   const [frame, set] = useState<Frame | null>(null);
   const socket = useRef<WebSocket | null>(null);
   const seq = useRef(0);
@@ -112,12 +113,12 @@ function usePilot(healthy: boolean) {
         timer = window.setTimeout(connect, 1200);
       };
     }
-    function release() {
+    function release(trigger: string) {
       const ws = socket.current;
       if (last.current?.mine && ws?.readyState === WebSocket.OPEN) {
         ws.send(
           JSON.stringify({
-            action: "release",
+            action: "release", trigger,
             seq: ++seq.current,
             ticket: last.current.ticket,
           }),
@@ -125,23 +126,25 @@ function usePilot(healthy: boolean) {
       }
     }
     function hidden() {
-      if (document.hidden) release();
+      if (document.hidden) release("hidden");
     }
     function escape(e: KeyboardEvent) {
-      if (e.key === "Escape") release();
+      if (e.key === "Escape") release("escape");
     }
+    const pageHide = () => release("pagehide");
     connect();
     const heartbeat = setInterval(() => {
       const f = last.current,
         ws = socket.current;
       if (!ws) return;
       if (performance.now() - received > 1100) {
+        release("timeout");
         ws.close();
         return;
       }
       if (f?.mine && ws.readyState === WebSocket.OPEN) {
         if (document.hidden) {
-          release();
+          release("hidden");
           return;
         }
         ws.send(
@@ -155,21 +158,18 @@ function usePilot(healthy: boolean) {
     }, 350);
     window.addEventListener("keydown", escape);
     document.addEventListener("visibilitychange", hidden);
-    window.addEventListener("pagehide", release);
+    window.addEventListener("pagehide", pageHide);
     return () => {
       disposed = true;
-      release();
+      release("unmount");
       socket.current?.close();
       clearInterval(heartbeat);
       clearTimeout(timer);
       window.removeEventListener("keydown", escape);
       document.removeEventListener("visibilitychange", hidden);
-      window.removeEventListener("pagehide", release);
+      window.removeEventListener("pagehide", pageHide);
     };
   }, []);
-  useEffect(() => {
-    if (!healthy && frame?.mine) send("release");
-  }, [healthy, frame?.mine]);
   return { frame, send };
 }
 
@@ -182,10 +182,17 @@ function engineValues(r: Row) {
 }
 
 export function Pilot({ live, online }: { live: Live; online: boolean }) {
-  const healthy = online && live.recording;
-  const { frame: f, send } = usePilot(healthy);
-  const row = live.running && live.row ? live.row : {};
-  const match = healthy && f?.ready && row.session === f.identity.session;
+  const { frame: f, send } = usePilot();
+  const monitored = live.running && live.row ? live.row : null;
+  const same = !!monitored?.session && monitored.session === f?.identity.session;
+  const backup = !online && same && f?.mine && f.ready &&
+    f.telemetry?.session === f.identity.session ? f.telemetry : null;
+  const row = backup ?? monitored ?? {};
+  const match = same && f?.ready && (online ? live.recording : !!backup);
+  const fault = !same ? "session" : online ? (!live.recording && "recording") : (!backup && "monitor");
+  useEffect(() => {
+    if (f?.mine && fault) send("release", undefined, undefined, { trigger: fault });
+  }, [fault, f?.mine]);
   const mine = !!f?.mine;
   const active = !!match && mine && f?.state === "CONTROLE REMOTO ATIVO";
   const needsGO = row.situation === "pre_launch" || (row.vessel === "ASA Explorer III" && Number(row.current_stage) >= 2);
@@ -226,6 +233,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
             {f?.state || "SEM COMUNICAÇÃO"}
           </strong>
           <small role="status">{status}</small>
+          {backup && <small className="warn">Monitor reconectando · dados de Pilotagem</small>}
         </div>
         <div className="target">
           <b>
@@ -259,7 +267,7 @@ export function Pilot({ live, online }: { live: Live; online: boolean }) {
           <button
             className="handoff"
             disabled={!mine}
-            onClick={() => send("release")}
+            onClick={() => send("release", undefined, undefined, { trigger: "button" })}
           >
             <ShieldAlert />
             Liberar ao jogador · Esc

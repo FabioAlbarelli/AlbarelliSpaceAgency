@@ -568,6 +568,9 @@ pre {
   }
 }
 @media (max-width: 650px) {
+  .missions {
+    align-items: stretch;
+  }
   .brand small,
   .eyebrow,
   nav svg.lucide {

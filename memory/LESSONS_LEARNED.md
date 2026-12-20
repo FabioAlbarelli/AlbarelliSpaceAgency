@@ -41,3 +41,7 @@ No kRPC 0.8.0 o Reliant sem gimbal rejeita leituras de limite e trava. O erro de
 ## ASA-011 · Explorer III · 0.3.4
 
 O contador 2 em MET 80,38 não comprovou empuxo até 83,58. A rotação já era alta antes da queima. Examinar vetores e taxa junto de q, massa e aletas descartadas antes de atribuir causa ao gimbal. Heading e roll variam perto da vertical. Ap acima do alvo pode coexistir com Pe negativo e falta de combustível. Na [tentativa C](../entregas/Codex/ascent-guidance-v0.3.4.md) quase 50 EC acabaram em menos de três segundos. A geração durante a queima pode mascarar a margem sem motor. Reservar energia antes de ciência e revalidar o estado após retrocessos de UT.
+
+## 20/12/2026 · ASA-011 · 0.3.4.1
+
+MET zero e valores constantes com callbacks antigos podem coexistir com UT avançando. Verificar a cadência das linhas, a conexão titular e a decisão do backend separadamente. GO automático não implica aprovação do comandante. [Relatório](../entregas/Codex/control-authority-v0.3.4.1.md).

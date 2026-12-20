@@ -43,3 +43,7 @@ Retificação do comandante. ASA-007 solo sem CSV atribuído. ASA-008 guiada (68
 ## 19/12/2026 · 0.3.4 · ASA-011
 
 [Investigação](../entregas/Codex/ascent-guidance-v0.3.4.md) de fc2ffcda em solo, 7dc5f2ab, 1b9c2cf2 e f6beba3b com ativações e 16aba6a0 e ee144d04 de volta ao solo. Dez inspeções na 0.3.3.1 confirmam leitura do Explorer III Rev. 01 inclusive com Reliant fixo. Em f6beba3b houve rotação antes do empuxo do Swivel, excesso de apoastro, Pe final negativo e EC zero após tentativa de ciência relatada. Campanha de volta à plataforma segundo o comandante, sem recuperação comprovada. [Plano](../missions/plans/ASA-011.md) NO GO. PID próprio e gestão de ascensão, energia e reserva testados offline. Sem comandos reais na entrega.
+
+## 20/12/2026 · ASA-011 · 0.3.4.1
+
+Na v0.3.4 houve três devoluções solicitadas pela mesma conexão na plataforma. O gatilho individual é desconhecido. A queda isolada do monitor reproduziu a falha em bancada. Dados e campanha preservados. [Relatório](../entregas/Codex/control-authority-v0.3.4.1.md).

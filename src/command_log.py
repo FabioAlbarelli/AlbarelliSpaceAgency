@@ -12,12 +12,14 @@ class Journal:
         self.recent = deque(maxlen=25)
         self.error = False
 
-    def add(self, row, vessel_id, origin, action, value, result, reason="", observed=None, uid=None):
+    def add(self, row, vessel_id, origin, action, value, result, reason="", observed=None, uid=None, release_kind=None, trigger=None):
         uid = uid or uuid4().hex
         item = {key: row.get(key) for key in
                 ("mission", "vessel", "revision", "session", "ut", "met", "version")}
         item.update(id=uid, utc=now(), vessel_id=vessel_id, origin=origin,
                     command=action, requested=value, observed=observed, result=result, reason=reason)
+        if release_kind:
+            item.update(release_kind=release_kind, trigger=trigger)
         self.recent.appendleft(item)
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)

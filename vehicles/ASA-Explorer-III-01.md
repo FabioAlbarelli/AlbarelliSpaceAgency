@@ -31,3 +31,7 @@ Massa de 15.470 kg, 900 unidades de LiquidFuel, 1.100 de Oxidizer, 10 de MonoPro
 ## 19/12/2026 · configuração observada em voo
 
 As [dez inspeções da 0.3.3.1](../entregas/Codex/ascent-guidance-v0.3.4.md) confirmam Mk16 ajustado a 2.000 m e, na pilha completa, 25 peças e ambos os limitadores a 100%. Em f6beba3b a massa caiu cerca de 2.080 kg após contador 3. O contador 2 mostrou 13 peças com Swivel e o 1 seis sem motor, massa final de 1.344,49 kg. A rotação excedeu 0,90 rad/s antes do empuxo superior. A estabilidade após separação e a margem elétrica exigem revisão. Nenhuma mudança construtiva nesta entrega. A [orientação 0.3.4](../docs/ascent-guidance.md) foi avaliada offline. Recuperação pendente.
+
+## 20/12/2026 · ASA-011 · 0.3.4.1
+
+Explorer III Rev. 01, estágio 5 na plataforma. As devoluções da autoridade foram investigadas no software, sem mudança de peças, revisão ou descrição. Validação física pendente. [Relatório](../entregas/Codex/control-authority-v0.3.4.1.md).

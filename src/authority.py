@@ -19,6 +19,22 @@ RELEASED = "CONTROLE LIBERADO AO JOGADOR"
 TTL, WATCHDOG, MAX_AGE = .9, 1.6, 1.2
 
 
+# Never accept arbitrary browser text into the journal.
+CLIENT_RELEASES = {
+    "button": ("voluntary", "Botão Liberar ao jogador"),
+    "escape": ("voluntary", "Tecla Esc"),
+    "cancel": ("voluntary", "Cancelamento na orientação de ascensão"),
+    "hidden": ("automatic", "Página oculta"),
+    "pagehide": ("automatic", "Saída da página"),
+    "unmount": ("automatic", "Saída de Pilotagem"),
+    "recording": ("automatic", "Monitor informou gravação inativa"),
+    "monitor": ("automatic", "Monitor desconectado sem amostra válida de Pilotagem"),
+    "session": ("automatic", "Sessões de monitoramento e pilotagem divergentes"),
+    "timeout": ("automatic", "Sem resposta de Pilotagem por mais de 1,1 s"),
+}
+KINDS = {"voluntary": "Voluntária", "automatic": "Automática", "unknown": "Origem indeterminada"}
+
+
 def safe(value):
     if type(value) in (bool, int) or (type(value) is float and math.isfinite(value)):
         return value
@@ -154,7 +170,7 @@ class Authority:
             self._log(origin, key, value, "sem confirmação", reason, uid=uid)
         self.follow.clear()
 
-    def _release(self, state, reason):
+    def _release(self, state, reason, kind="automatic", trigger="backend"):
         # Only zero axes actually held by this lease, on its original handle.
         # Never touch throttle, switches, a newly selected vessel or staging.
         origin = self.owner.origin if self.owner else "sistema"
@@ -178,8 +194,9 @@ class Authority:
         if failures:
             state = FAULT
             reason += " · neutro não confirmado em " + ", ".join(failures)
+        reason = KINDS[kind] + " · " + reason
         self.state, self.reason = state, reason
-        self._log(origin, "release", None, state, reason)
+        self._log(origin, "release", None, state, reason, release_kind=kind, trigger=trigger)
 
     def lost(self, peer):
         if self.owner is peer:
@@ -210,7 +227,12 @@ class Authority:
             peer.tickets.append((token, self.epoch, self.clock()))
             mine = self.owner is peer
             identity = {k:self.row.get(k) for k in ("mission","session","revision","vessel")}
-            return dict(ticket=token, state=self.state, reason=self.reason, mine=mine,
+            # A live owner can retain instruments during an independent /live reconnect.
+            telemetry = None
+            if mine and self.fresh():
+                telemetry = {k: "NaN" if isinstance(v, float) and not math.isfinite(v) else v
+                             for k, v in self.row.items()}
+            return dict(telemetry=telemetry, ticket=token, state=self.state, reason=self.reason, mine=mine,
                         busy=bool(self.owner), ready=self.fresh(), identity=identity,
                         vessel_id=self.adapter.vessel_id if self.adapter else None,
                         requested=dict(self.requested), observed=dict(self.observed),
@@ -330,7 +352,11 @@ class Authority:
                 value = "inválido"
             try:
                 if key == "release" and self.owner is peer:
-                    self._release(RELEASED, "Controle devolvido · potência mantida")
+                    trigger = msg.get("trigger")
+                    if not isinstance(trigger, str) or trigger not in CLIENT_RELEASES:
+                        trigger = "unknown"
+                    kind, detail = CLIENT_RELEASES.get(trigger, ("unknown", "Solicitação da aba sem motivo válido"))
+                    self._release(RELEASED, detail + " · potência mantida", kind, trigger)
                     return True
                 seq = msg.get("seq")
                 issue = next((at for token, epoch, at in peer.tickets

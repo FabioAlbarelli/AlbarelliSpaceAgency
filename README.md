@@ -1,6 +1,10 @@
-# ASA Flight Control 0.3.4 — Ascent Guidance
+# ASA Flight Control 0.3.4.1 — Control Authority
 
 Monitor local com pilotagem manual opcional para Windows e Kerbal Space Program 1.12.5.3190. O FastAPI serve a interface React compilada e coleta telemetria independentemente das abas.
+
+## Autoridade de controle
+
+A [Pilotagem](docs/pilotagem.md) identifica a origem e o motivo da devolução. Durante uma reconexão do monitor, a aba titular usa a telemetria válida da mesma sessão recebida pelo canal de controle. A perda do próprio canal de controle continua exigindo nova autorização.
 
 ## Orientação de ascensão
 
@@ -28,7 +32,7 @@ A seção **Voo** acompanha a coleta ao vivo. O parecer pré-voo exige verifica�
 
 **Pilotagem** começa em monitoramento. Para assumir, confira a sessão e o veículo, arme e ative explicitamente. Esc ou Liberar ao jogador tenta neutralizar os eixos usados e mantém potência e sistemas. Leia o [procedimento e as limitações](docs/pilotagem.md) antes do primeiro ensaio. O comandante confirmou potência, pitch, yaw, roll, SAS e RCS na ASA-005. Estágio e transferência efetiva ainda aguardam validação.
 
-Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/ascent-guidance-v0.3.4.md).
+Consulte o [guia da interface e API](docs/mission-control.md), a [ASA-005](missions/ASA-005.md) e o [relatório da versão](entregas/Codex/control-authority-v0.3.4.1.md).
 
 ## Engenharia e inteligência de missão
 

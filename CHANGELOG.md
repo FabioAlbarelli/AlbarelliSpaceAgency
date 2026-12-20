@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.3.4.1 — 20/12/2026
+
+- [Control Authority](entregas/Codex/control-authority-v0.3.4.1.md) corrige a devolução provocada pela queda isolada do monitor. Preserva exclusividade, watchdog e limites de idade.
+- Motivo e classificação da liberação na caixa-preta e em Pilotagem. Ensaio de permanência offline com reconexões.
+- Correção da largura do leitor de fichas em telas pequenas.
+
 ## 0.3.4 — 19/12/2026
 
 - [Investigação da ASA-011](entregas/Codex/ascent-guidance-v0.3.4.md) em seis sessões preservadas. Retorno à plataforma relatado, missão aberta.

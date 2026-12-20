@@ -59,7 +59,7 @@ export function Ascent({plan:p,mode="observer",active,row,approved,preflight,sen
       </select>
       <button className="primary" disabled={!active||guided||!approved||!p?.axes||!!p.block||choice==="observer"}
         onClick={()=>send("guide",true,undefined,{mode:choice})}>Autorizar {modes[choice]}</button>
-      <button className="handoff" disabled={!active} onClick={()=>send("release")}>Cancelar e devolver controle</button>
+      <button className="handoff" disabled={!active} onClick={()=>send("release",undefined,undefined,{trigger:"cancel"})}>Cancelar e devolver controle</button>
     </div>
     <p>{approved?"GO registrado na sessão":"NO GO · orientação sem autorização"} · Separações e circularização manuais.</p>
     {row.situation==="pre_launch" && !approved && <div className="requirements">

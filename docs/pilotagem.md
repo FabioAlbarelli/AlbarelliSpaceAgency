@@ -2,6 +2,12 @@
 
 O ASA inicia em **MONITORAMENTO**. Abrir a página, conectar o coletor e reproduzir histórico não enviam comandos. A CLI permanece passiva. O jogador mantém acesso aos comandos do jogo.
 
+## Autoridade e diagnóstico · 0.3.4.1
+
+O canal /api/live alimenta o monitor. O canal /api/pilot mantém sua própria presença e fornece telemetry à conexão titular enquanto a amostra estiver válida. Durante a reconexão do monitor, Pilotagem indica a fonte alternativa. A sessão precisa coincidir com a última sessão monitorada. Essa via não permite armar uma nova aba. Gravação explicitamente inativa, divergência de sessão ou falta de dados alternativos na desconexão solicitam devolução. A interrupção de /api/pilot continua revogando a autoridade. Não há reativação automática.
+
+O estado e a tabela de Pilotagem mostram reason. No diário local, cada devolução inclui release_kind e trigger. Botão, Esc e cancelamento da orientação são voluntary. Ocultação, saída, falha de monitor sem alternativa válida, expiração, desconexão e transições de proteção são automatic. Para trigger igual a backend, reason descreve a decisão do servidor, inclusive corte ou estágio. A aba informa apenas códigos enumerados. Pedidos antigos ou desconhecidos do titular continuam liberando com classificação unknown. A classificação descreve o evento recebido, sem comprovar a intenção humana. Um fechamento abrupto pode chegar ao servidor antes do motivo enviado pela página. Nesse caso vale o encerramento observado. A falha do disco pode impedir a persistência do diário.
+
 ## Operação
 
 1. Inicie o ASA local. Em Missões selecione missão e revisão e conecte a gravação. Em Pilotagem compare nome, revisão, sessão, identificador kRPC e MET com o voo esperado. O identificador de objeto vale no vínculo corrente. Confira novamente após qualquer troca.

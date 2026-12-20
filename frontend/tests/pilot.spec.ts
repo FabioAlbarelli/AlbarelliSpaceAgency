@@ -13,6 +13,7 @@ test("autoridade e condições em conexão simulada", async ({ page }, info) => 
     mean_altitude: 60000,
     throttle: 0.25,
   };
+  let recording = true;
   await page.routeWebSocket("**/api/live", (ws) => {
     let seq = 0;
     const timer = setInterval(
@@ -21,7 +22,7 @@ test("autoridade e condições em conexão simulada", async ({ page }, info) => 
           JSON.stringify({
             seq: ++seq,
             running: true,
-            recording: true,
+            recording,
             status: "Conectado",
             events: [],
             row,
@@ -121,7 +122,34 @@ test("autoridade e condições em conexão simulada", async ({ page }, info) => 
   await page.screenshot({ path: info.outputPath("screen5.png") });
   await page.keyboard.press("Escape");
   await expect.poll(() => actions.at(-1).action).toBe("release");
+  expect(actions.at(-1).trigger).toBe("escape");
+  const rearm = async () => {
+    await click("Armar controle");
+    await click("Ativar controle");
+    await expect(page.getByText("Aplicar Pitch")).toBeEnabled();
+  };
+  await rearm();
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await page.keyboard.press("Shift");
+  await page.getByText(/Liberar ao jogador/).click();
+  await expect.poll(() => actions.at(-1).trigger).toBe("button");
+  await rearm();
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    Reflect.deleteProperty(document, "hidden");
+  });
+  await expect.poll(() => actions.at(-1).trigger).toBe("hidden");
+  await rearm();
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await expect.poll(() => actions.at(-1).trigger).toBe("pagehide");
+  await rearm();
+  recording = false;
+  await expect.poll(() => actions.at(-1).trigger).toBe("recording");
+  recording = true;
+  await rearm();
   await click("Contratos");
+  await expect.poll(() => actions.at(-1).trigger).toBe("unmount");
   await expect(page.getByText("Correspondência encontrada")).toBeVisible();
   await expect(
     page.locator(".criterion").first().locator(".green"),

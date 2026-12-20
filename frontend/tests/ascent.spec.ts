@@ -2,6 +2,7 @@ import {test,expect} from "@playwright/test";
 
 test("orientação exige GO, autorização e cancelamento", async ({page})=>{
   const sent:string[]=[];
+  let trigger = "";
   const row={session:"test",mission:"ASA-011",vessel:"ASA Explorer III",revision:"Rev. 01",
     situation:"pre_launch",current_stage:5,pitch:89,heading:90,roll:89,throttle:1};
   let publish=()=>{};
@@ -29,7 +30,7 @@ test("orientação exige GO, autorização e cancelamento", async ({page})=>{
       sent.push(cmd.action);
       if(cmd.action==="approve"){approved=true;row.situation="flying";row.current_stage=4;publish()}
       if(cmd.action==="guide")mode=cmd.mode;
-      if(cmd.action==="release"){mine=false;mode="observer"}
+      if(cmd.action==="release"){trigger=cmd.trigger;mine=false;mode="observer"}
       send();
     });
   });
@@ -49,6 +50,7 @@ test("orientação exige GO, autorização e cancelamento", async ({page})=>{
   await expect(page.locator(".ascent svg[role=img]")).toHaveCount(2);
   await page.getByText("Cancelar e devolver controle").click();
   await expect.poll(()=>sent).toEqual(["approve","guide","release"]);
+  expect(trigger).toBe("cancel");
   await page.setViewportSize({width:390,height:844});
   expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(390);
 });

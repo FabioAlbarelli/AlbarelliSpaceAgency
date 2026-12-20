@@ -68,6 +68,48 @@ class Manual(unittest.TestCase):
         self.assertTrue(self.send("activate", True))
         self.assertEqual(self.pilot.state,ACTIVE)
 
+    def test_release_attribution(self):
+        for trigger, kind, label in [
+                ("escape", "voluntary", "Esc"), ("button", "voluntary", "Botão"),
+                ("cancel", "voluntary", "Cancelamento"), ("hidden", "automatic", "oculta"),
+                ("pagehide", "automatic", "página"), ("unmount", "automatic", "Pilotagem"),
+                ("timeout", "automatic", "1,1 s"), ("monitor", "automatic", "Monitor"),
+                ("recording", "automatic", "gravação"), ("session", "automatic", "divergentes"),
+                (None, "unknown", "sem motivo"), (["unsafe"], "unknown", "sem motivo")]:
+            with self.subTest(trigger=trigger):
+                self.activate()
+                self.assertFalse(self.send("release", peer=Peer(), trigger=trigger))
+                self.assertEqual(self.pilot.state, ACTIVE)
+                self.assertTrue(self.send("release", trigger=trigger))
+                event = json.loads(self.pilot.journal.path.read_text(encoding="utf8").splitlines()[-1])
+                self.assertEqual(event["release_kind"], kind)
+                self.assertEqual(event["trigger"], "unknown" if kind == "unknown" else trigger)
+                self.assertIn(label, event["reason"])
+                self.assertEqual(self.pilot.view(self.tab)["reason"], event["reason"])
+                self.assertNotIn("unsafe", str(event))
+
+    def test_owner_snapshot_and_deadlines(self):
+        self.activate()
+        self.row["speed"] = float("nan")
+        self.assertIsNone(self.pilot.view(Peer())["telemetry"])
+        frame = self.pilot.view(self.tab)
+        self.assertEqual(frame["telemetry"]["speed"], "NaN")
+        self.assertEqual(frame["telemetry"]["session"], self.row["session"])
+        self.assertNotEqual(self.row["speed"], "NaN")
+        self.time += 1.21
+        self.assertIsNone(self.pilot.view(self.tab)["telemetry"])
+        self.assertIn("Telemetria", self.pilot.reason)
+        self.sample()
+        self.activate()
+        self.time += 1
+        self.sample()
+        self.time += .61
+        self.pilot.drive()
+        event = self.pilot.journal.recent[0]
+        self.assertEqual(event["release_kind"], "automatic")
+        self.assertIn("Watchdog", event["reason"])
+        self.assertEqual(self.sim.sent, [])
+
     def test_passive_and_exclusive(self):
         self.assertEqual(self.pilot.state,MONITOR)
         self.assertFalse(self.send("throttle",1))
